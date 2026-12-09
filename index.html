@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Medicare — Sistem Manajemen Janji Temu Medis</title>
+<style>
+:root{--navy:#173b57;--blue:#247ba0;--mint:#dff5ef;--bg:#f4f8fb;--ink:#203344;--muted:#718394;--line:#e3ebf1;--white:#fff;--red:#c94c4c;--green:#27804d;--shadow:0 12px 32px rgba(27,63,88,.08)}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--ink)}button,input,select,textarea{font:inherit}button{cursor:pointer}.hidden{display:none!important}
+header{height:70px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 5%;position:sticky;top:0;z-index:5}.brand{display:flex;align-items:center;gap:11px;font-size:21px;font-weight:800;color:var(--navy)}.logo{width:38px;height:38px;border-radius:12px;background:var(--mint);display:grid;place-items:center;color:#16856f;font-weight:900;font-size:24px}.header-right{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:14px}.header-right small{display:block;font-size:11px}
+main{max-width:1160px;margin:30px auto;padding:0 22px}.welcome{display:flex;justify-content:space-between;align-items:center;gap:20px;margin-bottom:24px}.welcome h1{font-size:27px;margin:0 0 5px;color:var(--navy)}.welcome p{margin:0;color:var(--muted)}.role-pill{background:#e6f3f8;color:#1c6b8c;border-radius:30px;padding:9px 14px;font-size:13px;font-weight:700}
+.layout{display:grid;grid-template-columns:220px 1fr;gap:22px}.sidebar,.panel,.stat{background:#fff;border:1px solid var(--line);border-radius:17px;box-shadow:var(--shadow)}.sidebar{padding:14px;height:max-content}.navbtn{width:100%;border:0;background:transparent;text-align:left;padding:13px 14px;border-radius:11px;color:#627789;font-weight:650;margin:3px 0}.navbtn.active,.navbtn:hover{background:#eaf5f8;color:var(--navy)}.navbtn .badge{background:var(--red);color:#fff;border-radius:20px;font-size:11px;padding:1px 7px;margin-left:6px}.content{min-width:0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:18px}.stat{padding:17px}.stat small{color:var(--muted)}.stat strong{display:block;font-size:26px;color:var(--navy);margin-top:5px}
+.panel{padding:22px;margin-bottom:18px}.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:17px;flex-wrap:wrap}.panel h2{font-size:18px;margin:0;color:var(--navy)}.muted{color:var(--muted);font-size:13px}
+.btn{border:0;border-radius:10px;padding:10px 15px;background:var(--blue);color:#fff;font-weight:700}.btn.secondary{background:#eaf2f6;color:var(--navy)}.btn.danger{background:#fff0f0;color:var(--red)}.btn.ok{background:#e3f6eb;color:var(--green)}.btn.small{padding:7px 10px;font-size:12px}.btn:disabled{opacity:.55;cursor:wait}
+.btn.google{background:#fff;color:#3c4043;border:1px solid #dadce0;display:flex;align-items:center;justify-content:center;gap:10px;width:100%}.gmark{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:13px;color:#fff;background:conic-gradient(#ea4335 0 25%,#fbbc05 0 50%,#34a853 0 75%,#4285f4 0)}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:13px}.field label{font-size:13px;font-weight:700;color:#53697a}.field input,.field select,.field textarea{width:100%;padding:11px 12px;border:1px solid #dce6ed;border-radius:10px;background:#fff;outline:none}.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--blue)}.field .err{color:var(--red);font-size:12px}
+.formgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:0 14px}.formgrid .full{grid-column:1/-1}.list{display:flex;flex-direction:column;gap:10px}
+.item{border:1px solid var(--line);border-radius:13px;padding:14px;display:flex;justify-content:space-between;gap:14px;align-items:center}.item h3{margin:0 0 5px;font-size:15px}.item p{margin:3px 0;color:var(--muted);font-size:13px}.item .actions{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;max-width:340px}
+.tag{display:inline-block;border-radius:30px;padding:5px 9px;background:#eef4f7;color:#547083;font-size:11px;font-weight:800;margin:4px 4px 0 0}.tag.wait{background:#fff4dc;color:#9b6a10}.tag.ok{background:#e3f6eb;color:var(--green)}.tag.no{background:#ffeded;color:#b54747}.tag.gcal{background:#e8f0fe;color:#1a56c4}
+.empty{padding:25px;text-align:center;color:var(--muted);border:1px dashed #d5e0e8;border-radius:12px}
+.calendar-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.dayname{text-align:center;color:var(--muted);font-size:11px;font-weight:800;padding:7px 0}.day{min-height:78px;background:#f8fbfc;border:1px solid var(--line);border-radius:9px;padding:6px;font-size:12px;cursor:pointer;overflow:hidden}.day:hover{border-color:#b9d3e0}.day.today{border:2px solid var(--blue);background:#eef8fb}.day.sel{background:#e6f3f8}.day.mutedday{opacity:.35;cursor:default}.chip{display:block;margin-top:3px;border-radius:5px;padding:2px 4px;font-size:10.5px;background:#1a73e8;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.chip.done{background:#7d8d99}.chip.ctrl{background:#16856f}
+.notice{background:#eff8fb;border:1px solid #d7eaf1;padding:12px 14px;border-radius:11px;color:#41677a;font-size:13px;margin-bottom:15px;line-height:1.5}.notice.warn{background:#fff8e8;border-color:#f3e0b5;color:#7c5a12}
+.gcal-box{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;border:1px solid #d6e2fb;background:#f5f8ff;border-radius:13px;padding:14px;margin-bottom:16px}.gcal-box h3{margin:0 0 4px;font-size:15px;color:#1a56c4}.switch{display:flex;align-items:center;gap:8px;font-size:13px;color:#41677a}
+.login-wrap{max-width:470px;margin:45px auto;background:#fff;padding:30px;border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow)}.login-wrap h1{color:var(--navy);margin:0 0 8px}.login-wrap p{color:var(--muted);font-size:14px;line-height:1.5}.login-logo{display:flex;align-items:center;gap:12px;margin-bottom:18px}.divider{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12px;margin:16px 0}.divider:before,.divider:after{content:"";flex:1;height:1px;background:var(--line)}.linkbtn{border:0;background:none;color:var(--blue);font-weight:700;padding:0}.demo{background:#f6f9fb;border-radius:11px;padding:10px 12px;font-size:12.5px;color:#53697a;line-height:1.7;margin-top:14px}.demo code{background:#fff;border:1px solid var(--line);border-radius:5px;padding:1px 5px}
+.toast{position:fixed;right:22px;bottom:22px;background:#183d56;color:#fff;padding:12px 16px;border-radius:11px;box-shadow:var(--shadow);z-index:30;font-size:14px;max-width:360px}
+.modal-bg{position:fixed;inset:0;background:rgba(15,35,50,.45);display:grid;place-items:center;z-index:20;padding:16px}.modal{background:#fff;border-radius:18px;padding:24px;width:100%;max-width:480px;max-height:90vh;overflow:auto;box-shadow:var(--shadow)}.modal.wide{max-width:780px}.modal h2{margin:0 0 6px;color:var(--navy);font-size:19px}.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}
+.upload-actions{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0}.file-help{font-size:12px;color:var(--muted);line-height:1.5;margin:6px 0 10px}
+.pending{display:flex;flex-direction:column;gap:8px;margin:8px 0}.pfile{display:flex;gap:12px;align-items:center;padding:9px;border:1px dashed #cfdde7;border-radius:12px}.pfile img,.thumb{width:68px;height:68px;object-fit:cover;border-radius:9px;border:1px solid var(--line);background:#f1f5f8}.pfile .meta{flex:1;font-size:12.5px;line-height:1.5}.pfile strong{display:block;font-size:13px}
+.result{font-size:12px;background:#f3faf6;border:1px solid #d3ecdd;border-radius:10px;padding:9px 11px;margin-top:8px;color:#2d5d43;line-height:1.6}
+.record{border:1px solid var(--line);border-radius:14px;padding:16px}.record h3{margin:0 0 4px;font-size:15.5px}.record .sec{margin-top:10px;font-size:13.5px;line-height:1.55}.record .sec b{color:#53697a;font-size:12px;text-transform:uppercase;letter-spacing:.03em;display:block}.thumbs{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}.tcard{width:120px;font-size:11px;color:var(--muted);cursor:pointer}.tcard img{width:120px;height:90px;object-fit:cover;border-radius:9px;border:1px solid var(--line);display:block;margin-bottom:4px}
+.viewer img{max-width:100%;border-radius:10px;display:block;margin:10px auto;background:#000}.kv{display:grid;grid-template-columns:150px 1fr;gap:4px 10px;font-size:13px}.kv div:nth-child(odd){color:var(--muted)}
+footer{text-align:center;color:#91a0ac;font-size:12px;padding:25px;line-height:1.6}
+@media(max-width:760px){header{padding:0 18px}.header-right .who{display:none}main{margin:20px auto;padding:0 14px}.layout{grid-template-columns:1fr}.sidebar{display:flex;overflow:auto;gap:4px;padding:8px}.navbtn{white-space:nowrap;width:auto;margin:0;padding:10px}.stats{gap:8px}.stat{padding:12px}.stat strong{font-size:21px}.welcome{align-items:flex-start;flex-direction:column}.panel{padding:16px}.item{align-items:flex-start;flex-direction:column}.item .actions{justify-content:flex-start}.formgrid{grid-template-columns:1fr}.formgrid .full{grid-column:auto}.day{min-height:58px;padding:4px}.chip{font-size:9px}.dayname{font-size:10px}.kv{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><div class="brand"><div class="logo">+</div>Medicare</div><div class="header-right"><div class="who" id="userLabel">Sistem Manajemen Janji Temu Medis</div><button class="btn secondary small hidden" id="logoutBtn" onclick="logout()">Keluar</button></div></header>
+<main>
+
+<!-- ================= LOGIN ================= -->
+<section id="loginScreen" class="login-wrap">
+ <div class="login-logo"><div class="logo">+</div><div><h1 style="margin:0">Selamat datang</h1><div class="muted">Masuk ke akun Medicare Anda</div></div></div>
+ <div class="field"><label for="loginEmail">Email / Gmail</label><input id="loginEmail" type="email" placeholder="nama@gmail.com" autocomplete="email"></div>
+ <div class="field"><label for="loginPassword">Password</label><input id="loginPassword" type="password" placeholder="Password" autocomplete="current-password" onkeydown="if(event.key==='Enter')login()"></div>
+ <div class="field"><label for="loginRole">Masuk sebagai</label><select id="loginRole"><option value="patient">Pasien</option><option value="doctor">Dokter</option></select></div>
+ <button class="btn" style="width:100%" onclick="login()">Masuk</button>
+ <div class="divider">atau</div>
+ <button class="btn google" onclick="openGoogleLogin()"><span class="gmark">G</span>Masuk dengan Google (Gmail)</button>
+ <p class="muted" style="text-align:center;margin:16px 0 0">Belum punya akun? <button class="linkbtn" onclick="showAuth('register')">Daftar di sini</button></p>
+ <div class="demo"><b>Akun demo pengujian</b><br>Pasien: <code>pasien@medicare.test</code> / <code>pasien123</code><br>Dokter: <code>dokter@medicare.test</code> / <code>dokter123</code></div>
+</section>
+
+<!-- ================= REGISTER ================= -->
+<section id="registerScreen" class="login-wrap hidden">
+ <div class="login-logo"><div class="logo">+</div><div><h1 style="margin:0">Daftar akun</h1><div class="muted">Buat akun Medicare baru</div></div></div>
+ <div class="field"><label for="regName">Nama lengkap</label><input id="regName" placeholder="Nama lengkap"></div>
+ <div class="field"><label for="regEmail">Email / Gmail</label><input id="regEmail" type="email" placeholder="nama@gmail.com"><small class="muted">Disarankan memakai Gmail agar jadwal dapat disinkronkan ke Google Calendar.</small></div>
+ <div class="field"><label for="regRole">Peran</label><select id="regRole"><option value="patient">Pasien</option><option value="doctor">Dokter</option></select></div>
+ <div class="field"><label for="regPassword">Password (minimal 6 karakter)</label><input id="regPassword" type="password" autocomplete="new-password"></div>
+ <div class="field"><label for="regPassword2">Konfirmasi password</label><input id="regPassword2" type="password" autocomplete="new-password"></div>
+ <button class="btn" style="width:100%" onclick="register()">Daftar</button>
+ <p class="muted" style="text-align:center;margin:16px 0 0">Sudah punya akun? <button class="linkbtn" onclick="showAuth('login')">Masuk</button></p>
+</section>
+
+<!-- ================= APP ================= -->
+<section id="appScreen" class="hidden">
+ <div class="welcome"><div><h1 id="greeting">Dashboard</h1><p id="subGreeting"></p></div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="btn patient-only" onclick="quickAddAppointment()">＋ Buat janji temu</button><div class="role-pill" id="rolePill">PASIEN</div></div></div>
+ <div class="layout">
+  <aside class="sidebar">
+   <button class="navbtn active" data-tab="schedule" onclick="showTab('schedule')">▦ Jadwal Temu</button>
+   <button class="navbtn" data-tab="medical" onclick="showTab('medical')" id="navMedical">＋ Riwayat Medis</button>
+   <button class="navbtn patient-only" data-tab="notifications" onclick="showTab('notifications')">♧ Notifikasi<span id="notifBadge" class="badge hidden">0</span></button>
+   <button class="navbtn" data-tab="account" onclick="showTab('account')" id="navAccount">◉ Akun</button>
+  </aside>
+  <div class="content">
+   <div class="stats">
+    <div class="stat"><small id="stat1Label">Jadwal mendatang</small><strong id="stat1">0</strong></div>
+    <div class="stat"><small id="stat2Label">Pengingat aktif</small><strong id="stat2">0</strong></div>
+    <div class="stat"><small id="stat3Label">Riwayat medis</small><strong id="stat3">0</strong></div>
+   </div>
+
+   <!-- Jadwal -->
+   <section id="tab-schedule">
+    <div class="panel patient-only" id="bookingPanel">
+     <div class="panel-head"><h2>Buat janji temu</h2><span class="tag">PASIEN</span></div>
+     <div class="notice">Pilih dokter, tanggal, dan jam. Janji temu langsung tercatat di daftar pasien dokter, pengingat H-1 hari / H-3 jam / H-30 menit dijadwalkan, dan jadwal disinkronkan ke Google Calendar Anda (jika Gmail sudah terhubung).</div>
+     <div class="formgrid">
+      <div class="field full"><label for="apDoctor">Dokter</label><select id="apDoctor" onchange="refreshBookingSlots()"></select><small class="muted">Jam praktik: Senin–Sabtu, 07.00–16.00 WIB • slot 30 menit</small></div>
+      <div class="field"><label for="apDate">Tanggal temu</label><input id="apDate" type="date" onchange="refreshBookingSlots()"></div>
+      <div class="field"><label for="apTime">Jam temu</label><select id="apTime"></select></div>
+      <div class="field full"><label for="apNote">Keluhan</label><textarea id="apNote" rows="2" placeholder="Contoh: demam 3 hari, batuk"></textarea></div>
+     </div>
+     <button class="btn" onclick="addAppointment()">Buat janji temu</button>
+    </div>
+    <div class="panel"><div class="panel-head"><h2 id="scheduleTitle">Jadwal temu</h2><select id="scheduleFilter" onchange="renderAppointments()" style="padding:7px 10px;border:1px solid var(--line);border-radius:9px"><option value="today">Hari ini</option><option value="upcoming">Mendatang</option><option value="all">Semua</option><option value="done">Selesai / dibatalkan</option></select></div><div id="appointmentList" class="list"></div></div>
+   </section>
+
+   <!-- Akun -->
+   <section id="tab-account" class="hidden">
+    <div class="panel">
+     <div class="panel-head"><h2>Akun saya</h2><span class="role-pill" id="accRole"></span></div>
+     <div class="list"><div class="item"><div><h3 id="accName"></h3><p id="accEmail"></p></div></div></div>
+    </div>
+    <div class="panel">
+     <div class="panel-head"><h2>Google Calendar</h2></div>
+     <div id="gcalBox"></div>
+    </div>
+    <div class="panel"><button class="btn danger" onclick="logout()">Keluar dari akun</button></div>
+   </section>
+
+   <!-- Riwayat medis -->
+   <section id="tab-medical" class="hidden">
+    <div class="panel doctor-only" id="recordPanel">
+     <div class="panel-head"><h2>Foto / unggah hasil medis & catat pemeriksaan</h2><span class="tag">DOKTER</span></div>
+     <div class="notice">Isi catatan pada janji yang telah dilaksanakan, unggah foto/scan hasil (rontgen, USG, laboratorium) bila ada, dan tentukan kontrol lanjutan. Gambar diproses otomatis: validasi MIME & ukuran, koreksi orientasi EXIF, resize (rasio aspek tetap), thumbnail, metadata, lalu kompresi adaptif berbasis PSNR.</div>
+     <div class="formgrid">
+      <div class="field"><label for="rcPatient">Pasien</label><select id="rcPatient" onchange="fillRecordAppointments()"></select></div>
+      <div class="field"><label for="rcAppointment">Janji temu terkait</label><select id="rcAppointment"></select></div>
+      <div class="field full"><label for="rcNote">Catatan hasil pemeriksaan</label><textarea id="rcNote" rows="3" placeholder="Contoh: Tekanan darah 130/85 mmHg, keluhan pusing berkurang."></textarea></div>
+      <div class="field full"><label for="rcAdvice">Saran kesehatan</label><textarea id="rcAdvice" rows="2" placeholder="Contoh: kurangi garam, minum obat teratur."></textarea></div>
+      <div class="field full"><label>Berkas hasil medis (opsional)</label>
+       <div class="formgrid" style="gap:0 10px"><div class="field" style="margin:0"><select id="rcCategory"><option value="Rontgen">Kategori: Rontgen (radiologi)</option><option value="USG">Kategori: USG (radiologi)</option><option value="Laboratorium">Kategori: Hasil laboratorium (dokumen)</option></select></div>
+       <div class="upload-actions" style="margin:0"><button class="btn" type="button" onclick="takePhoto()">📷 Ambil Foto</button><button class="btn secondary" type="button" onclick="$('fileGallery').click()">＋ Galeri / File</button></div></div>
+       <input id="fileCamera" type="file" accept="image/*" capture="environment" hidden onchange="addPendingFiles(this)">
+       <input id="fileGallery" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden onchange="addPendingFiles(this)">
+       <div class="file-help">Format: JPG, PNG, atau WebP (foto kamera HP boleh lebih dari 5 MB, maks. 20 MB). Setiap foto <b>otomatis dikompres hingga maksimal 2 MB</b> sebelum disimpan. Preset: radiologi kualitas tinggi (PSNR ≥ 40 dB), laboratorium kualitas sedang (PSNR ≥ 32 dB).</div>
+       <div id="pendingFiles" class="pending"></div>
+      </div>
+      <div class="field"><label for="rcCtrlDate">Kontrol lanjutan — tanggal (opsional)</label><input id="rcCtrlDate" type="date" onchange="refreshSlots('rcCtrlTime',me.id,this.value)"></div>
+      <div class="field"><label for="rcCtrlTime">Kontrol lanjutan — jam</label><select id="rcCtrlTime"><option value="">Pilih tanggal dulu</option></select></div>
+     </div>
+     <button class="btn" id="rcSubmit" onclick="saveRecord()">Simpan hasil pemeriksaan</button>
+     <div id="processResult"></div>
+    </div>
+    <div class="panel"><div class="panel-head"><h2 id="medicalTitle">Riwayat medis</h2><select id="medicalFilter" class="doctor-only" onchange="renderMedical()" style="padding:7px 10px;border:1px solid var(--line);border-radius:9px"></select></div><div id="medicalList" class="list"></div></div>
+   </section>
+
+   <!-- Notifikasi -->
+   <section id="tab-notifications" class="hidden">
+    <div class="panel patient-only">
+     <div class="panel-head"><h2>Pengingat Android</h2><span class="tag" id="notifEngine"></span></div>
+     <div class="notice" id="permNotice"></div>
+     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px"><button class="btn" onclick="requestNotifPermission()">Aktifkan izin notifikasi</button><button class="btn secondary" onclick="testReminder()">Uji pengingat (10 detik)</button></div>
+     <h3 style="font-size:14px;color:var(--navy);margin:6px 0 8px">Pengingat terjadwal</h3>
+     <div id="reminderList" class="list"></div>
+    </div>
+    <div class="panel"><div class="panel-head"><h2>Notifikasi</h2><button class="btn secondary small" onclick="markAllRead()">Tandai semua dibaca</button></div><div id="notificationList" class="list"></div></div>
+   </section>
+  </div>
+ </div>
+</section>
+</main>
+<footer>Medicare • Prototype Sistem Multimedia Kelompok 2 • Data demo disimpan lokal (Local Storage + IndexedDB) pada perangkat ini<br>Sinkronisasi Google Calendar berjalan sebagai simulasi; tombol “Tambah ke Google Calendar” membuka Google Calendar asli untuk menyimpan acara.</footer>
+<div id="modalRoot"></div>
+<div id="toast" class="toast hidden"></div>
+
+<script>
+'use strict';
+/* =========================================================
+   Utilitas & penyimpanan
+   ========================================================= */
+const $=id=>document.getElementById(id);
+const K={users:'mc_users',session:'mc_session',appts:'mc_appointments_v3',notifs:'mc_notifications_v3',reminders:'mc_reminders_v3',records:'mc_records_v3'};
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const save=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+let users=load(K.users,[]),appointments=load(K.appts,[]),notifications=load(K.notifs,[]),reminders=load(K.reminders,[]),records=load(K.records,[]);
+let me=null,calendarDate=new Date(),selectedDay=null,pendingFiles=[],objectUrls=[];
+function persist(){save(K.users,users);save(K.appts,appointments);save(K.notifs,notifications);save(K.reminders,reminders);save(K.records,records)}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.remove('hidden');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.add('hidden'),3200)}
+function uid(){return Date.now()*1000+Math.floor(Math.random()*1000)}
+function formatBytes(n){return n<1024?n+' B':n<1048576?(n/1024).toFixed(1)+' KB':(n/1048576).toFixed(2)+' MB'}
+const pad=n=>String(n).padStart(2,'0');
+function localDateStr(d=new Date()){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function apptStart(a){return new Date(a.date+'T'+a.time+':00')}
+function fmtDate(s){return new Date(s+'T00:00:00').toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}
+function fmtDT(d){return new Date(d).toLocaleString('id-ID',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})}
+const TZ=Intl.DateTimeFormat().resolvedOptions().timeZone||'Asia/Jakarta';
+const isEmail=e=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
+const isGmail=e=>/^[^\s@]+@(gmail|googlemail)\.com$/i.test(e);
+const userById=id=>users.find(u=>u.id===id);
+const nameOf=id=>userById(id)?.name||'(akun dihapus)';
+
+/* Akun demo sesuai proposal */
+function seed(){
+ if(!users.some(u=>u.email==='pasien@medicare.test'))users.push({id:1,name:'Budi Santoso',email:'pasien@medicare.test',password:'pasien123',role:'patient',provider:'email',googleEmail:'',gcalSync:true,created:new Date().toISOString()});
+ if(!users.some(u=>u.email==='dokter@medicare.test'))users.push({id:2,name:'dr. Andi Pratama',email:'dokter@medicare.test',password:'dokter123',role:'doctor',provider:'email',googleEmail:'',gcalSync:true,created:new Date().toISOString()});
+ persist();
+}
+
+/* =========================================================
+   MODUL KEAMANAN — autentikasi & RBAC
+   ========================================================= */
+function showAuth(which){$('loginScreen').classList.toggle('hidden',which!=='login');$('registerScreen').classList.toggle('hidden',which!=='register')}
+function login(){
+ const email=$('loginEmail').value.trim().toLowerCase(),pw=$('loginPassword').value,role=$('loginRole').value;
+ if(!email||!pw){toast('Masukkan email dan password');return}
+ if(!isEmail(email)){toast('Format email tidak valid');return}
+ const u=users.find(x=>x.email===email);
+ if(!u||u.password!==pw){toast(u&&u.provider==='google'&&!u.password?'Akun ini dibuat dengan Google. Gunakan tombol "Masuk dengan Google".':'Email atau password salah');return}
+ if(u.role!==role){toast('Akun ini terdaftar sebagai '+(u.role==='doctor'?'Dokter':'Pasien')+'. Pilih peran yang sesuai.');return}
+ startSession(u);
+}
+function register(){
+ const name=$('regName').value.trim(),email=$('regEmail').value.trim().toLowerCase(),role=$('regRole').value,pw=$('regPassword').value,pw2=$('regPassword2').value;
+ if(!name||!email||!pw){toast('Lengkapi nama, email, dan password');return}
+ if(!isEmail(email)){toast('Format email tidak valid');return}
+ if(pw.length<6){toast('Password minimal 6 karakter');return}
+ if(pw!==pw2){toast('Konfirmasi password tidak cocok');return}
+ if(users.some(u=>u.email===email)){toast('Email sudah terdaftar. Silakan masuk.');return}
+ const u={id:uid(),name,email,password:pw,role,provider:'email',googleEmail:isGmail(email)?email:'',gcalSync:true,created:new Date().toISOString()};
+ users.push(u);persist();toast('Pendaftaran berhasil');startSession(u);
+}
+/* Masuk dengan Google — simulasi pemilih akun Google (OAuth asli butuh Client ID & backend) */
+function openGoogleLogin(){
+ const known=users.filter(u=>u.provider==='google'||isGmail(u.email));
+ modal(`<h2><span class="gmark" style="display:inline-grid;vertical-align:-3px;margin-right:6px">G</span>Masuk dengan Google</h2>
+ <p class="muted">Simulasi Google Sign-In pada prototype. Pada versi produksi, langkah ini memakai Google OAuth 2.0.</p>
+ ${known.length?`<div class="list" style="margin:12px 0">${known.map(u=>`<button class="item" style="background:#fff;text-align:left;cursor:pointer" onclick="googleSignIn(${u.id})"><div><h3>${esc(u.name)}</h3><p>${esc(u.googleEmail||u.email)} • ${u.role==='doctor'?'Dokter':'Pasien'}</p></div><span class="tag gcal">Pilih</span></button>`).join('')}</div><div class="divider">atau gunakan akun lain</div>`:''}
+ <div class="field"><label for="gEmail">Gmail</label><input id="gEmail" type="email" placeholder="nama@gmail.com"></div>
+ <div class="field"><label for="gName">Nama lengkap (untuk akun baru)</label><input id="gName" placeholder="Nama lengkap"></div>
+ <div class="field"><label for="gRole">Peran</label><select id="gRole"><option value="patient">Pasien</option><option value="doctor">Dokter</option></select></div>
+ <div class="modal-actions"><button class="btn secondary" onclick="closeModal()">Batal</button><button class="btn" onclick="googleSignIn()">Lanjutkan</button></div>`);
+}
+function googleSignIn(id){
+ let u;
+ if(id){u=userById(id)}else{
+  const email=$('gEmail').value.trim().toLowerCase(),name=$('gName').value.trim(),role=$('gRole').value;
+  if(!isGmail(email)){toast('Gunakan alamat Gmail (contoh: nama@gmail.com)');return}
+  u=users.find(x=>x.email===email||x.googleEmail===email);
+  if(u&&u.role!==role){toast('Gmail ini terdaftar sebagai '+(u.role==='doctor'?'Dokter':'Pasien'));return}
+  if(!u){if(!name){toast('Isi nama lengkap untuk membuat akun baru');return}
+   u={id:uid(),name,email,password:'',role,provider:'google',googleEmail:email,gcalSync:true,created:new Date().toISOString()};users.push(u)}
+ }
+ if(!u.googleEmail&&isGmail(u.email))u.googleEmail=u.email;
+ persist();closeModal();startSession(u);
+ syncAllFor(u);
+}
+function startSession(u){
+ me=u;save(K.session,u.id);
+ $('loginScreen').classList.add('hidden');$('registerScreen').classList.add('hidden');$('appScreen').classList.remove('hidden');$('logoutBtn').classList.remove('hidden');
+ $('userLabel').innerHTML=`<b>${esc(u.name)}</b><small>${esc(u.email)}</small>`;
+ $('greeting').textContent='Halo, '+u.name+'!';
+ const doc=isDoctor();
+ $('subGreeting').textContent=doc?'Lihat pasien yang janji temu dan catat hasil pemeriksaan.':'Buat janji temu dengan dokter, pantau pengingat, dan lihat riwayat medis Anda.';
+ $('rolePill').textContent=doc?'DOKTER':'PASIEN';
+ $('scheduleFilter').querySelector('option[value=done]').textContent=doc?'Selesai / dibatalkan':'Selesai';
+ document.querySelectorAll('.doctor-only').forEach(el=>el.classList.toggle('hidden',!doc));
+ document.querySelectorAll('.patient-only').forEach(el=>el.classList.toggle('hidden',doc));
+ $('scheduleTitle').textContent=doc?'Pasien yang janji temu':'Janji temu saya';$('scheduleFilter').value=doc?'today':'upcoming';
+ $('medicalTitle').textContent=doc?'Riwayat kunjungan pasien':'Riwayat medis saya';
+ $('navMedical').textContent='＋ Riwayat Medis';
+ $('stat1Label').textContent=doc?'Pasien hari ini':'Jadwal mendatang';
+ $('stat2Label').textContent=doc?'Janji temu mendatang':'Pengingat aktif';
+ $('stat3Label').textContent=doc?'Riwayat kunjungan':'Riwayat medis';
+ fillPatientSelects();showTab('schedule');checkDueReminders();flushPending(false);
+}
+function logout(){me=null;localStorage.removeItem(K.session);$('appScreen').classList.add('hidden');$('logoutBtn').classList.add('hidden');$('userLabel').textContent='Sistem Manajemen Janji Temu Medis';$('loginPassword').value='';showAuth('login')}
+const isDoctor=()=>me&&me.role==='doctor';
+function requireDoctor(){if(!isDoctor()){toast('Akses ditolak: hanya dokter yang dapat melakukan tindakan ini');return false}return true}
+/* RBAC data: pasien hanya melihat datanya sendiri, dokter melihat data pasien yang ia tangani */
+function myAppointments(){return appointments.filter(a=>isDoctor()?a.doctorId===me.id:a.patientId===me.id)}
+function myRecords(){return records.filter(r=>isDoctor()?r.doctorId===me.id:r.patientId===me.id)}
+
+function showTab(tab){
+ document.querySelectorAll('[id^="tab-"]').forEach(el=>el.classList.add('hidden'));$('tab-'+tab).classList.remove('hidden');
+ document.querySelectorAll('.navbtn').forEach(el=>el.classList.toggle('active',el.dataset.tab===tab));
+ renderAll();
+}
+
+/* =========================================================
+   JADWAL TEMU (pasien membuat janji → dokter melihat daftar pasien)
+   ========================================================= */
+/* Jam praktik dokter: 07.00–16.00, slot 30 menit, Senin–Sabtu */
+const PRAKTIK={start:7*60,end:16*60,step:30,closedDays:[0],place:'Klinik Medicare'}; /* GANTI dengan alamat klinik asli agar tombol Maps di Google Calendar mengarah ke lokasi yang benar */
+const toHM=m=>pad(Math.floor(m/60))+':'+pad(m%60);
+function praktikSlots(){const r=[];for(let m=PRAKTIK.start;m+PRAKTIK.step<=PRAKTIK.end;m+=PRAKTIK.step)r.push(toHM(m));return r}
+function isPraktikDay(date){return !PRAKTIK.closedDays.includes(new Date(date+'T00:00:00').getDay())}
+function validSlot(date,time){return isPraktikDay(date)&&praktikSlots().includes(time)}
+function refreshSlots(selId,doctorId,date,exceptId=null,current=''){
+ const sel=$(selId);if(!sel)return;
+ if(!date){sel.innerHTML='<option value="">Pilih tanggal dulu</option>';return}
+ if(!isPraktikDay(date)){sel.innerHTML='<option value="">Minggu: dokter tidak praktik</option>';return}
+ const now=new Date();let free=0;
+ const opts=praktikSlots().map(t=>{const past=new Date(date+'T'+t+':00')<=now,taken=slotTaken(doctorId,date,t,exceptId),dis=past||taken;if(!dis)free++;
+  const endM=Number(t.slice(0,2))*60+Number(t.slice(3))+PRAKTIK.step;
+  return `<option value="${t}" ${dis?'disabled':''}>${t.replace(':','.')} – ${toHM(endM).replace(':','.')}${taken?' (penuh)':past?' (lewat)':''}</option>`}).join('');
+ sel.innerHTML=`<option value="">${free?'Pilih jam ('+free+' slot tersedia)':'Tidak ada slot tersedia'}</option>`+opts;
+ if(current&&[...sel.options].some(o=>o.value===current&&!o.disabled))sel.value=current;
+}
+function refreshBookingSlots(){refreshSlots('apTime',Number($('apDoctor').value),$('apDate').value)}
+function fillPatientSelects(){
+ const pats=users.filter(u=>u.role==='patient'),docs=users.filter(u=>u.role==='doctor');
+ const opts=pats.map(p=>`<option value="${p.id}">${esc(p.name)} — ${esc(p.email)}</option>`).join('');
+ $('apDoctor').innerHTML=docs.length?docs.map(d=>`<option value="${d.id}">${esc(d.name)}</option>`).join(''):'<option value="">Belum ada dokter terdaftar</option>';
+ $('rcPatient').innerHTML=pats.length?opts:'<option value="">Belum ada pasien terdaftar</option>';
+ $('medicalFilter').innerHTML='<option value="">Semua pasien</option>'+pats.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('');
+ const today=localDateStr();$('apDate').min=today;$('rcCtrlDate').min=today;refreshBookingSlots();
+ fillRecordAppointments();
+}
+function requirePatient(){if(isDoctor()){toast('Janji temu dibuat oleh pasien');return false}return true}
+function slotTaken(doctorId,date,time,exceptId){return appointments.some(a=>a.id!==exceptId&&a.doctorId===doctorId&&a.status==='Dikonfirmasi'&&a.date===date&&a.time===time)}
+function addAppointment(){
+ if(!requirePatient())return;
+ const doctorId=Number($('apDoctor').value),date=$('apDate').value,time=$('apTime').value,note=$('apNote').value.trim();
+ if(!doctorId||!date||!time){toast('Pilih dokter, tanggal, dan jam');return}
+ if(!validSlot(date,time)){toast('Jam temu harus dalam jam praktik 07.00–16.00 (Senin–Sabtu)');return}
+ if(new Date(date+'T'+time+':00')<=new Date()){toast('Pilih tanggal dan jam yang akan datang');return}
+ if(slotTaken(doctorId,date,time)){toast('Jam tersebut sudah terisi di jadwal dokter. Pilih jam lain.');return}
+ const a=createAppointment({patientId:me.id,doctorId,date,time,type:'Pemeriksaan',place:'',note});
+ ['apDate','apNote'].forEach(id=>$(id).value='');refreshBookingSlots();
+ renderAll();toast('Janji temu dibuat • pengingat dijadwalkan'+(a.gcal.state==='synced'?' • masuk Google Calendar':''));
+}
+function createAppointment({patientId,doctorId,date,time,type,place,note,parentId=null}){
+ place=place||PRAKTIK.place;
+ const a={id:uid(),patientId,doctorId,date,time,type,place,note,parentId,createdBy:me.id,status:'Dikonfirmasi',created:new Date().toISOString(),updated:new Date().toISOString(),gcal:{state:'none'}};
+ appointments.push(a);
+ const when=`${fmtDate(date)} pukul ${time}`;
+ if(me.id===patientId){
+  notify(doctorId,`Janji temu baru dari ${nameOf(patientId)}: ${when}${note?' — keluhan: '+note:''}.`,'jadwal');
+  notify(patientId,`Janji temu dengan ${nameOf(doctorId)} berhasil dibuat: ${when}.`,'jadwal');
+ }else{
+  notify(patientId,`${nameOf(doctorId)} menjadwalkan ${type.toLowerCase()} untuk Anda: ${when}.`,'jadwal');
+ }
+ scheduleReminders(a);syncGoogleCalendar(a,'create');persist();return a;
+}
+function ownAppt(id){const a=appointments.find(x=>x.id===id);if(!a||a.patientId!==me.id){toast('Akses ditolak');return null}return a}
+function editAppointment(id){
+ if(!requirePatient())return;const a=ownAppt(id);if(!a)return;
+ modal(`<h2>Ubah janji temu</h2><p class="muted">${esc(nameOf(a.doctorId))} • ${esc(a.type)}</p>
+ <div class="formgrid"><div class="field"><label for="edDate">Tanggal</label><input id="edDate" type="date" min="${localDateStr()}" value="${a.date}" onchange="refreshSlots('edTime',${a.doctorId},this.value,${a.id})"></div><div class="field"><label for="edTime">Jam</label><select id="edTime"></select></div>
+ <div class="field full"><label for="edNote">Keluhan</label><textarea id="edNote" rows="2">${esc(a.note)}</textarea></div></div>
+ <div class="notice">Pengingat lama dibatalkan dan dibuat ulang; acara Google Calendar ikut diperbarui; dokter mendapat notifikasi.</div>
+ <div class="modal-actions"><button class="btn secondary" onclick="closeModal()">Batal</button><button class="btn" onclick="saveEdit(${a.id})">Simpan perubahan</button></div>`);
+ refreshSlots('edTime',a.doctorId,a.date,a.id,a.time);
+}
+function saveEdit(id){
+ const a=ownAppt(id);if(!a)return;const date=$('edDate').value,time=$('edTime').value;
+ if(!date||!time){toast('Tanggal dan jam wajib diisi');return}
+ if(new Date(date+'T'+time+':00')<=new Date()){toast('Pilih tanggal dan jam yang akan datang');return}
+ if(!validSlot(date,time)){toast('Jam harus dalam jam praktik 07.00–16.00 (Senin–Sabtu)');return}
+ if(slotTaken(a.doctorId,date,time,a.id)){toast('Jam tersebut sudah terisi di jadwal dokter');return}
+ const old=a.date+' '+a.time;a.date=date;a.time=time;a.note=$('edNote').value.trim();a.updated=new Date().toISOString();
+ notify(a.doctorId,`${nameOf(a.patientId)} mengubah janji temu dari ${old} menjadi ${fmtDate(date)} pukul ${time}.`,'jadwal');
+ scheduleReminders(a);syncGoogleCalendar(a,'update');persist();closeModal();renderAll();toast('Janji temu diperbarui • pengingat dijadwalkan ulang');
+}
+function cancelAppointment(id){
+ if(!requirePatient())return;const a=ownAppt(id);if(!a)return;
+ if(!confirm('Batalkan janji temu ini?'))return;
+ a.status='Dibatalkan';a.updated=new Date().toISOString();
+ notify(a.doctorId,`${nameOf(a.patientId)} membatalkan janji temu ${fmtDate(a.date)} pukul ${a.time}.`,'jadwal');
+ cancelReminders(a.id);syncGoogleCalendar(a,'delete');persist();renderAll();toast('Janji temu dibatalkan');
+}
+function goRecord(id){const a=appointments.find(x=>x.id===id);if(!a)return;showTab('medical');$('rcPatient').value=a.patientId;fillRecordAppointments();$('rcAppointment').value=a.id;$('rcNote').focus()}
+function statusTag(s){return `<span class="tag ${s==='Dikonfirmasi'?'ok':s==='Dibatalkan'?'no':''}">${esc(s.toUpperCase())}</span>`}
+function gcalTag(a){
+ const g=(isDoctor()?a.gcalDoc:a.gcal)||{};
+ if(g.pending)return `<span class="tag wait">⟳ Menunggu sinkron Google Calendar</span>`;
+ if(g.state==='synced')return g.real?`<span class="tag gcal">✓ Ada di Google Calendar • ${esc(g.email)}</span>`:`<span class="tag">Ditandai sinkron (simulasi) • ${esc(g.email)}</span>`;
+ if(g.state==='deleted')return `<span class="tag">Dihapus dari Google Calendar</span>`;
+ if(a.status==='Dikonfirmasi')return `<span class="tag wait">Belum tersinkron Google Calendar</span>`;
+ return '';
+}
+function apptCard(a){
+ const doc=isDoctor(),active=a.status==='Dikonfirmasi',p=userById(a.patientId);
+ const who=doc?`<b style="color:var(--ink)">${esc(nameOf(a.patientId))}</b> • ✉ ${esc(p?.googleEmail||p?.email||'-')}`:`Dokter: ${esc(nameOf(a.doctorId))}`;
+ let actions='';
+ if(active&&doc)actions=`<button class="btn ok small" onclick="goRecord(${a.id})">Catat hasil / 📷 foto berkas</button><button class="btn secondary small" onclick="openGoogleCalendar(${a.id})">Buka di Google Calendar</button>`;
+ if(active&&!doc)actions=`<button class="btn secondary small" onclick="openGoogleCalendar(${a.id})">Tambah ke Google Calendar</button><button class="btn secondary small" onclick="downloadICS(${a.id})">Unduh .ics</button>`;
+ return `<div class="item"><div><h3>${esc(a.time)} • ${esc(a.type)} <span class="muted">— ${esc(fmtDate(a.date))}</span></h3><p>${who}</p><p>Keluhan: ${esc(a.note||'-')}</p>${statusTag(a.status)}${gcalTag(a)}</div><div class="actions">${actions}</div></div>`;
+}
+function renderAppointments(){
+ const f=$('scheduleFilter').value,now=new Date(),today=localDateStr();
+ let items=myAppointments();
+ if(f==='today')items=items.filter(a=>a.date===today&&a.status!=='Dibatalkan');
+ if(f==='upcoming')items=items.filter(a=>a.status==='Dikonfirmasi'&&apptStart(a)>=new Date(now-2*3600e3));
+ if(f==='done')items=items.filter(a=>a.status!=='Dikonfirmasi');
+ items.sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));if(f==='done')items.reverse();
+ const empty=isDoctor()?(f==='today'?'Tidak ada pasien yang janji temu hari ini.':'Belum ada janji temu dari pasien.'):'Belum ada janji temu. Buat janji temu di atas.';
+ $('appointmentList').innerHTML=items.length?items.map(apptCard).join(''):`<div class="empty">${empty}</div>`;
+}
+
+/* =========================================================
+   MODUL DISTRIBUSI — Google Calendar
+   ========================================================= */
+/* ---------------------------------------------------------------
+   KONFIGURASI GOOGLE CALENDAR ASLI
+   Isi GOOGLE_CLIENT_ID dengan OAuth Client ID (tipe "Web application")
+   dari Google Cloud Console agar jadwal BENAR-BENAR masuk ke Google Calendar.
+   Kosong = mode simulasi (data hanya ditandai di aplikasi).
+   Wajib dibuka lewat http://localhost atau https:// (bukan file://).
+   --------------------------------------------------------------- */
+const GOOGLE_CLIENT_ID='';
+const GCAL_SCOPE='https://www.googleapis.com/auth/calendar.events';
+const GCAL_API='https://www.googleapis.com/calendar/v3/calendars/primary/events';
+const gcalReal=()=>!!GOOGLE_CLIENT_ID&&/^https?:$/.test(location.protocol);
+let gisPromise=null;
+function loadGIS(){
+ if(window.google?.accounts?.oauth2)return Promise.resolve();
+ if(!gisPromise)gisPromise=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://accounts.google.com/gsi/client';sc.async=true;sc.onload=res;sc.onerror=()=>{gisPromise=null;rej(new Error('Gagal memuat Google Sign-In (cek koneksi internet)'))};document.head.appendChild(sc)});
+ return gisPromise;
+}
+function savedToken(){try{const t=JSON.parse(sessionStorage.getItem('mc_gtoken_'+me.id));return t&&t.exp>Date.now()+60000?t.token:null}catch(e){return null}}
+/* Minta access token Google (OAuth 2.0 token model). Harus dipanggil dari klik pengguna bila belum ada token. */
+async function getGoogleToken(prompt=''){
+ const t=savedToken();if(t)return t;
+ await loadGIS();
+ return new Promise((res,rej)=>{
+  const tc=google.accounts.oauth2.initTokenClient({client_id:GOOGLE_CLIENT_ID,scope:GCAL_SCOPE,hint:me.googleEmail||me.email,
+   callback:r=>{if(r.error)return rej(new Error(r.error_description||r.error));sessionStorage.setItem('mc_gtoken_'+me.id,JSON.stringify({token:r.access_token,exp:Date.now()+r.expires_in*1000}));res(r.access_token)},
+   error_callback:e=>rej(new Error(e.type==='popup_closed'?'Jendela login Google ditutup':e.type==='popup_failed_to_open'?'Popup login Google diblokir browser':'Login Google gagal'))});
+  tc.requestAccessToken({prompt});
+ });
+}
+async function gapi(method,path='',body){
+ const token=savedToken();if(!token)throw new Error('NEED_AUTH');
+ const r=await fetch(GCAL_API+path,{method,headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
+ if(r.status===401){sessionStorage.removeItem('mc_gtoken_'+me.id);throw new Error('NEED_AUTH')}
+ if(r.status===204||r.status===410)return null;
+ const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error?.message||'HTTP '+r.status);return j;
+}
+function eventBody(a,side){
+ const s=apptStart(a),e=new Date(s.getTime()+PRAKTIK.step*60000),p=userById(a.patientId),pe=p?.googleEmail||p?.email;
+ return {summary:calendarTitle(a,side),description:calendarDescription(a),location:a.place||'',
+  start:{dateTime:s.toISOString(),timeZone:TZ},end:{dateTime:e.toISOString(),timeZone:TZ},
+  attendees:side==='doctor'&&pe?[{email:pe,displayName:p.name}]:[],
+  reminders:{useDefault:false,overrides:[{method:'popup',minutes:1440},{method:'popup',minutes:180},{method:'popup',minutes:30}]},
+  extendedProperties:{private:{medicareId:String(a.id)}}};
+}
+/* Tulis acara ke Google Calendar asli milik pengguna yang sedang login */
+async function pushReal(a,side){
+ const key=side==='patient'?'gcal':'gcalDoc',g=a[key]||{};
+ const cancelled=a.status!=='Dikonfirmasi';
+ /* sendUpdates=all → pasien (tamu) otomatis menerima undangan di Google Calendar-nya */
+ if(cancelled){if(g.gid)await gapi('DELETE','/'+encodeURIComponent(g.gid)+'?sendUpdates=all');a[key]={...g,state:g.gid?'deleted':'none',pending:false};return}
+ const res=g.gid?await gapi('PATCH','/'+encodeURIComponent(g.gid)+'?sendUpdates=all',eventBody(a,side)):await gapi('POST','?sendUpdates=all',eventBody(a,side));
+ a[key]={state:'synced',real:true,gid:res.id,link:res.htmlLink,email:me.googleEmail,at:new Date().toISOString(),pending:false};
+}
+/* Sinkronisasi: mode asli (Google Calendar API) bila Client ID diisi, selain itu simulasi */
+function syncGoogleCalendar(a,action){syncSide(a,'patient',action);syncSide(a,'doctor',action);if(gcalReal())flushPending()}
+function syncSide(a,side,action){
+ const u=userById(side==='patient'?a.patientId:a.doctorId),key=side==='patient'?'gcal':'gcalDoc';
+ if(!u||!u.googleEmail||!u.gcalSync){if(a[key]?.state!=='deleted')a[key]={state:'none'};return}
+ const g=a[key]||{};
+ if(gcalReal()&&u.gcalReal){
+  if(action==='delete'&&!g.gid){a[key]={state:'none'};return}
+  a[key]={...g,state:g.state==='synced'?'synced':'pending',pending:true};return; /* dikirim oleh flushPending() */
+ }
+ if(action==='delete'||a.status==='Dibatalkan'){if(g.state==='synced'){a[key]={...g,state:'deleted',at:new Date().toISOString()};if(side==='patient')notify(u.id,`Acara ${a.date} ${a.time} dihapus dari Google Calendar (${u.googleEmail}).`,'gcal')}return}
+ if(a.status!=='Dikonfirmasi')return;
+ const first=g.state!=='synced';
+ a[key]={state:'synced',sim:true,email:u.googleEmail,eventId:g.eventId||'medicare'+a.id+side[0],at:new Date().toISOString()};
+ if(side==='patient')notify(u.id,`${first?'Ditambahkan ke':'Diperbarui di'} Google Calendar (${u.googleEmail}, simulasi): ${a.type} ${fmtDate(a.date)} pukul ${a.time}.`,'gcal');
+}
+function pendingFor(u){const side=u.role==='doctor'?'doctor':'patient',key=side==='doctor'?'gcalDoc':'gcal',own=side==='doctor'?'doctorId':'patientId';
+ return appointments.filter(a=>a[own]===u.id&&a[key]?.pending)}
+let flushing=false;
+async function flushPending(interactive=false){
+ if(!me||!gcalReal()||!me.gcalReal||flushing)return;
+ const list=pendingFor(me);if(!list.length)return;
+ flushing=true;const side=isDoctor()?'doctor':'patient';let ok=0,err=null;
+ try{
+  if(!savedToken()){if(!interactive){renderAll();return}await getGoogleToken('')}
+  for(const a of list){try{await pushReal(a,side);ok++}catch(e){if(e.message==='NEED_AUTH'){err='Sesi Google habis. Klik "Sinkronkan sekarang".';break}err=e.message}}
+ }catch(e){err=e.message}
+ finally{flushing=false;persist();renderAll()}
+ if(ok)toast(`✓ ${ok} jadwal ditulis ke Google Calendar (${me.googleEmail})`);
+ if(err)toast('Google Calendar: '+err);
+}
+function syncAllFor(u){
+ const side=u.role==='doctor'?'doctor':'patient',key=side==='doctor'?'gcalDoc':'gcal',own=side==='doctor'?'doctorId':'patientId';let n=0;
+ appointments.filter(a=>a[own]===u.id&&a.status==='Dikonfirmasi'&&apptStart(a)>new Date()).forEach(a=>{syncSide(a,side,'update');if(a[key].state==='synced'||a[key].pending)n++});
+ persist();renderAll();return n;
+}
+/* Hubungkan Google Calendar: sekali klik, tanpa mengetik */
+async function connectGoogle(){
+ if(gcalReal()){
+  try{
+   await getGoogleToken('consent');
+   const info=await gapi('GET','?maxResults=1');  /* summary kalender utama = alamat akun Google */
+   me.googleEmail=(info.summary||me.email).toLowerCase();me.gcalReal=true;me.gcalSync=true;persist();
+   syncAllFor(me);await flushPending(true);toast('Google Calendar terhubung: '+me.googleEmail);
+  }catch(e){toast('Gagal menghubungkan Google: '+e.message)}
+  return;
+ }
+ const accts=[...new Set([me.email,me.googleEmail].filter(Boolean))];
+ modal(`<h2><span class="gmark" style="display:inline-grid;vertical-align:-3px;margin-right:6px">G</span>Pilih akun Google</h2>
+ <div class="notice warn" style="margin-top:10px">Mode <b>simulasi</b>: Client ID Google belum diisi, jadi jadwal hanya ditandai di aplikasi dan <b>tidak muncul di Google Calendar asli</b>. Gunakan tombol <b>“Buka di Google Calendar”</b> pada tiap jadwal untuk menyimpannya, atau isi GOOGLE_CLIENT_ID (lihat README).</div>
+ <div class="list" style="margin:12px 0">${accts.map(e=>`<button class="item" style="background:#fff;text-align:left;cursor:pointer;width:100%" onclick="doConnectGoogle('${esc(e)}')"><div><h3>${esc(me.name)}</h3><p>${esc(e)}</p></div><span class="tag gcal">Pilih</span></button>`).join('')}</div>
+ <details><summary class="muted" style="cursor:pointer">Gunakan akun Google lain</summary><div style="display:flex;gap:8px;margin-top:8px"><input id="gcalEmail" type="email" placeholder="nama@gmail.com" style="flex:1;padding:9px 11px;border:1px solid #dce6ed;border-radius:10px"><button class="btn" onclick="doConnectGoogle($('gcalEmail').value)">Lanjut</button></div></details>
+ <div class="modal-actions"><button class="btn secondary" onclick="closeModal()">Batal</button></div>`);
+}
+function doConnectGoogle(email){
+ email=String(email||'').trim().toLowerCase();
+ if(!isEmail(email)){toast('Alamat akun Google tidak valid');return}
+ me.googleEmail=email;me.gcalSync=true;me.gcalReal=false;persist();closeModal();
+ const n=syncAllFor(me);toast('Terhubung (simulasi)'+(n?` • ${n} jadwal ditandai`:''));renderAll();
+}
+function disconnectGoogle(){if(!confirm('Putuskan akun Google Calendar?'))return;
+ sessionStorage.removeItem('mc_gtoken_'+me.id);
+ try{const t=savedToken();if(t&&window.google?.accounts?.oauth2)google.accounts.oauth2.revoke(t)}catch(e){}
+ me.googleEmail='';me.gcalReal=false;
+ const key=isDoctor()?'gcalDoc':'gcal',own=isDoctor()?'doctorId':'patientId';
+ appointments.filter(a=>a[own]===me.id&&a[key]).forEach(a=>a[key]={state:'none'});persist();renderAll();toast('Akun Google diputuskan')}
+function toggleAutoSync(on){me.gcalSync=on;persist();if(on){syncAllFor(me);flushPending(true)}renderAll()}
+function renderGcalBox(){
+ const doc=isDoctor(),real=gcalReal();
+ const modeNote=real?'':`<div class="notice warn" style="margin:10px 0 0;width:100%">Mode simulasi: jadwal <b>belum</b> ditulis ke Google Calendar asli. Klik <b>“Buka di Google Calendar”</b> pada jadwal untuk menyimpannya (data pasien sudah terisi), atau aktifkan sinkron asli dengan mengisi GOOGLE_CLIENT_ID.</div>`;
+ if(!me.googleEmail){
+  $('gcalBox').innerHTML=`<div class="gcal-box"><div><h3>Hubungkan Google Calendar</h3><div class="muted">${doc?'Sekali klik: pasien yang janji temu (nama, email, keluhan) masuk ke Google Calendar Anda, dan pasien otomatis mendapat undangan.':'Sekali klik: janji temu Anda masuk ke Google Calendar.'}</div></div><button class="btn google" style="width:auto" onclick="connectGoogle()"><span class="gmark">G</span>Hubungkan Google Calendar</button>${modeNote}</div>`;return}
+ const key=doc?'gcalDoc':'gcal',mine=myAppointments().filter(a=>a.status==='Dikonfirmasi'),synced=mine.filter(a=>a[key]?.state==='synced'&&!a[key]?.pending).length,pend=mine.filter(a=>a[key]?.pending).length;
+ const status=real&&me.gcalReal?`${synced} ${doc?'janji temu pasien':'jadwal'} sudah ada di Google Calendar asli${pend?` • <b>${pend} menunggu sinkron</b>`:''}`:`${synced} ${doc?'janji temu pasien':'jadwal'} ditandai (simulasi)`;
+ const syncBtn=real&&me.gcalReal?`<button class="btn small" onclick="flushPending(true)">Sinkronkan sekarang</button>`:'';
+ $('gcalBox').innerHTML=`<div class="gcal-box"><div><h3>✓ Google Calendar terhubung${real&&me.gcalReal?'':' (simulasi)'}</h3><div class="muted">${esc(me.googleEmail)} • ${status}</div></div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">${syncBtn}<label class="switch"><input type="checkbox" ${me.gcalSync?'checked':''} onchange="toggleAutoSync(this.checked)"> Sinkron otomatis</label><button class="btn secondary small" onclick="openGoogleHome()">Buka Google Calendar</button><button class="btn danger small" onclick="disconnectGoogle()">Putuskan</button></div>${real&&me.gcalReal?'':modeNote}</div>`;
+}
+function openGoogleHome(){const q=isGmail(me.googleEmail||'')?'?authuser='+encodeURIComponent(me.googleEmail):'';window.open('https://calendar.google.com/calendar/r'+q,'_blank','noopener')}
+function gDates(a){
+ /* Waktu lokal (floating) + parameter ctz → Google menampilkan jam yang sama persis */
+ const s=apptStart(a),e=new Date(s.getTime()+PRAKTIK.step*60000);
+ const f=d=>d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'T'+pad(d.getHours())+pad(d.getMinutes())+'00';
+ return f(s)+'/'+f(e);
+}
+function calendarDescription(a){
+ const p=userById(a.patientId);
+ return `Janji temu medis Medicare\nJenis: ${a.type}\nDokter: ${nameOf(a.doctorId)}\nLokasi: ${a.place||PRAKTIK.place}\nPasien: ${nameOf(a.patientId)}\nEmail pasien: ${p?.googleEmail||p?.email||'-'}\nKeluhan: ${a.note||'-'}\nPengingat: 1 hari, 3 jam, dan 30 menit sebelum kunjungan.`;
+}
+function calendarTitle(a,side){side=side||(isDoctor()?'doctor':'patient');return side==='doctor'?`${a.type}: ${nameOf(a.patientId)}${a.note?' — '+a.note:''}`:`${a.type} - Medicare (${nameOf(a.doctorId)})`}
+/* Tombol per jadwal: buka form acara yang SUDAH TERISI (judul, jam, deskripsi pasien, email tamu) */
+function openGoogleCalendar(id){
+ const a=appointments.find(x=>x.id===id);if(!a)return;
+ if(a.status!=='Dikonfirmasi'){toast('Hanya jadwal aktif yang dapat ditambahkan');return}
+ const key=isDoctor()?'gcalDoc':'gcal';
+ if(a[key]?.link){window.open(a[key].link,'_blank','noopener');return}   /* sudah ada di Google Calendar asli */
+ const p=userById(a.patientId),guest=p?.googleEmail||p?.email;
+ const params=new URLSearchParams({action:'TEMPLATE',text:calendarTitle(a),dates:gDates(a),details:calendarDescription(a),location:a.place||'',ctz:TZ});
+ if(isDoctor()&&guest)params.set('add',guest);
+ if(isGmail(me.googleEmail||''))params.set('authuser',me.googleEmail);
+ const webUrl='https://calendar.google.com/calendar/render?'+params.toString();
+ /* Di Android, link calendar.google.com sering "ditangkap" aplikasi Google Calendar lalu formnya hilang.
+    Karena itu di Android dipakai intent INSERT agar aplikasi Kalender langsung membuka form acara yang terisi. */
+ if(/Android/i.test(navigator.userAgent)){
+  const s=apptStart(a).getTime(),enc=encodeURIComponent;
+  location.href='intent://#Intent;action=android.intent.action.INSERT;type=vnd.android.cursor.item/event'
+   +';S.title='+enc(calendarTitle(a))+';S.description='+enc(calendarDescription(a))+';S.eventLocation='+enc(a.place||'')
+   +';l.beginTime='+s+';l.endTime='+(s+PRAKTIK.step*60000)+(isDoctor()&&guest?';S.android.intent.extra.EMAIL='+enc(guest):'')
+   +';S.browser_fallback_url='+enc(webUrl)+';end';
+  return;
+ }
+ window.open(webUrl,'_blank','noopener');
+ toast('Google Calendar dibuka dengan data pasien terisi. Klik Simpan.');
+}
+function icsEscape(v){return String(v||'').replace(/\\/g,'\\\\').replace(/\n/g,'\\n').replace(/,/g,'\\,').replace(/;/g,'\\;')}
+function icsUTC(d){return d.toISOString().replace(/[-:]/g,'').replace(/\.\d{3}Z$/,'Z')}
+function downloadICS(id){
+ const a=appointments.find(x=>x.id===id);if(!a)return;
+ const s=apptStart(a),e=new Date(s.getTime()+30*60000),p=userById(a.patientId);
+ const alarm=(min,txt)=>['BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsEscape(txt),'TRIGGER:-PT'+min+'M','END:VALARM'];
+ const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Medicare//Janji Temu//ID','CALSCALE:GREGORIAN','METHOD:PUBLISH','BEGIN:VEVENT',
+  'UID:medicare-'+a.id+'@medicare.app','SEQUENCE:'+(a.gcal?.seq||0),'DTSTAMP:'+icsUTC(new Date()),'DTSTART:'+icsUTC(s),'DTEND:'+icsUTC(e),
+  'SUMMARY:'+icsEscape(a.type+' - Medicare ('+nameOf(a.doctorId)+')'),'DESCRIPTION:'+icsEscape(calendarDescription(a)),'LOCATION:'+icsEscape(a.place||'Sesuai informasi dokter'),
+  ...(p?.googleEmail||p?.email?['ATTENDEE;CN='+icsEscape(p.name)+';RSVP=TRUE:mailto:'+(p.googleEmail||p.email)]:[]),
+  ...alarm(1440,'Besok: janji temu Medicare'),...alarm(180,'3 jam lagi: janji temu Medicare'),...alarm(30,'30 menit lagi: janji temu Medicare'),
+  'END:VEVENT','END:VCALENDAR'];
+ const blob=new Blob([lines.join('\r\n')],{type:'text/calendar;charset=utf-8'}),url=URL.createObjectURL(blob),link=document.createElement('a');
+ link.href=url;link.download='medicare-'+a.date+'-'+a.time.replace(':','')+'.ics';document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+ toast('File .ics dibuat (berisi pengingat 1 hari, 3 jam, 30 menit)');
+}
+
+/* Kalender bulanan */
+function changeMonth(n){calendarDate=new Date(calendarDate.getFullYear(),calendarDate.getMonth()+n,1);renderCalendar()}
+function pickDay(d){selectedDay=d;renderCalendar()}
+function renderCalendar(){
+ renderGcalBox();$('calendarTz').textContent='Zona waktu: '+TZ;
+ const y=calendarDate.getFullYear(),m=calendarDate.getMonth(),first=new Date(y,m,1),start=(first.getDay()+6)%7,total=new Date(y,m+1,0).getDate(),prev=new Date(y,m,0).getDate(),today=localDateStr();
+ $('monthLabel').textContent=first.toLocaleDateString('id-ID',{month:'long',year:'numeric'});
+ const mine=myAppointments().filter(a=>a.status!=='Dibatalkan');
+ let h=['Sen','Sel','Rab','Kam','Jum','Sab','Min'].map(x=>`<div class="dayname">${x}</div>`).join('');
+ for(let i=0;i<42;i++){
+  if(i<start||i>=start+total){h+=`<div class="day mutedday">${i<start?prev-start+i+1:i-start-total+1}</div>`;continue}
+  const day=i-start+1,ds=`${y}-${pad(m+1)}-${pad(day)}`,ev=mine.filter(a=>a.date===ds).sort((a,b)=>a.time.localeCompare(b.time));
+  h+=`<div class="day${ds===today?' today':''}${ds===selectedDay?' sel':''}" onclick="pickDay('${ds}')"><b>${day}</b>${ev.slice(0,2).map(a=>`<span class="chip ${a.status==='Selesai'?'done':a.type==='Kontrol lanjutan'?'ctrl':''}" title="${esc(nameOf(a.patientId)+' • '+(userById(a.patientId)?.email||'')+' • '+(a.note||''))}">${a.time} ${esc(isDoctor()?nameOf(a.patientId):a.type)}</span>`).join('')}${ev.length>2?`<span class="muted" style="font-size:10px">+${ev.length-2} lagi</span>`:''}</div>`;
+ }
+ $('calendarGrid').innerHTML=h;
+ const d=selectedDay||today;$('dayTitle').textContent='Jadwal '+fmtDate(d);
+ const list=myAppointments().filter(a=>a.date===d).sort((a,b)=>a.time.localeCompare(b.time));
+ $('dayList').innerHTML=list.length?list.map(apptCard).join(''):'<div class="empty">Tidak ada jadwal pada tanggal ini.</div>';
+}
+
+/* =========================================================
+   MODUL DISTRIBUSI — Pengingat lokal H-1 hari, H-3 jam, H-30 menit
+   Capacitor Local Notifications bila berjalan sebagai aplikasi Android,
+   fallback Web Notification API saat dibuka di browser.
+   ========================================================= */
+const OFFSETS=[{min:1440,label:'H-1 hari',txt:'besok'},{min:180,label:'H-3 jam',txt:'3 jam lagi'},{min:30,label:'H-30 menit',txt:'30 menit lagi'}];
+const LN=window.Capacitor?.Plugins?.LocalNotifications||null;
+/* ID unik notifikasi = hash(ID janji + selisih waktu) → 32-bit integer positif (syarat Android) */
+function reminderId(apptId,offset){const s=apptId+':'+offset;let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0)%2147483647||1}
+function scheduleReminders(a){
+ cancelReminders(a.id);
+ if(a.status!=='Dikonfirmasi')return;
+ const start=apptStart(a).getTime(),now=Date.now(),list=[];
+ OFFSETS.forEach(o=>{const at=start-o.min*60000;if(at<=now)return;
+  const r={id:reminderId(a.id,o.min),apptId:a.id,userId:a.patientId,at:new Date(at).toISOString(),label:o.label,title:'Pengingat Medicare',body:`${a.type} dengan ${nameOf(a.doctorId)} ${o.txt} (${fmtDate(a.date)} pukul ${a.time})${a.place?' di '+a.place:''}.`,fired:false};
+  reminders.push(r);list.push(r)});
+ if(LN&&list.length)LN.schedule({notifications:list.map(r=>({id:r.id,title:r.title,body:r.body,schedule:{at:new Date(r.at),allowWhileIdle:true}}))}).catch(e=>console.warn(e));
+}
+function cancelReminders(apptId){
+ const old=reminders.filter(r=>r.apptId===apptId);
+ if(LN&&old.length)LN.cancel({notifications:old.map(r=>({id:r.id}))}).catch(()=>{});
+ reminders=reminders.filter(r=>r.apptId!==apptId);
+}
+async function requestNotifPermission(){
+ try{
+  if(LN){const r=await LN.requestPermissions();toast('Izin notifikasi: '+r.display)}
+  else if('Notification' in window){const r=await Notification.requestPermission();toast(r==='granted'?'Izin notifikasi aktif':'Izin notifikasi ditolak')}
+  else toast('Perangkat tidak mendukung notifikasi');
+ }catch(e){toast('Gagal meminta izin notifikasi')}
+ renderReminders();
+}
+function testReminder(){
+ const at=Date.now()+10000,r={id:reminderId('test'+Date.now(),0),apptId:'test',userId:me.id,at:new Date(at).toISOString(),label:'Uji',title:'Pengingat Medicare (uji)',body:'Ini contoh pengingat janji temu dari Medicare.',fired:false};
+ reminders.push(r);persist();
+ if(LN)LN.schedule({notifications:[{id:r.id,title:r.title,body:r.body,schedule:{at:new Date(at)}}]}).catch(()=>{});
+ renderReminders();toast('Pengingat uji akan muncul dalam 10 detik');
+}
+function showSystemNotification(r){
+ if(LN)return; /* di Android, notifikasi sudah ditangani sistem */
+ if('Notification' in window&&Notification.permission==='granted'){try{new Notification(r.title,{body:r.body})}catch(e){}}
+}
+function checkDueReminders(){
+ const now=Date.now();let changed=false;
+ reminders.forEach(r=>{if(!r.fired&&new Date(r.at).getTime()<=now){r.fired=true;changed=true;notify(r.userId,'🔔 '+r.body,'pengingat');if(me&&me.id===r.userId){showSystemNotification(r);toast('🔔 '+r.body)}}});
+ if(changed){persist();if(me)renderAll()}
+}
+setInterval(checkDueReminders,5000);
+function renderReminders(){
+ if(!me||isDoctor())return;
+ $('notifEngine').textContent=LN?'Capacitor Local Notifications':'Web Notification (browser)';
+ const perm=LN?'dikelola Android':('Notification' in window?Notification.permission:'tidak didukung');
+ $('permNotice').innerHTML=`Pengingat dijadwalkan otomatis <b>1 hari, 3 jam, dan 30 menit</b> sebelum kunjungan dan diperbarui saat jadwal diubah/dibatalkan. Status izin: <b>${esc(perm==='granted'?'aktif':perm==='denied'?'ditolak':perm==='default'?'belum diminta':perm)}</b>.${LN?'':' Di browser, pengingat muncul selama aplikasi terbuka; pada APK Android pengingat tetap muncul walau aplikasi ditutup.'}`;
+ const list=reminders.filter(r=>r.userId===me.id).sort((a,b)=>a.at.localeCompare(b.at));
+ $('reminderList').innerHTML=list.length?list.map(r=>`<div class="item"><div><h3>${esc(r.label)} • ${esc(fmtDT(r.at))}</h3><p>${esc(r.body)}</p><p>ID notifikasi: ${r.id}</p></div><span class="tag ${r.fired?'':'ok'}">${r.fired?'TERKIRIM':'TERJADWAL'}</span></div>`).join(''):'<div class="empty">Belum ada pengingat terjadwal.</div>';
+}
+function notify(userId,message,kind){notifications.unshift({id:uid(),userId,message,kind,created:new Date().toISOString(),read:false})}
+function markAllRead(){notifications.forEach(n=>{if(n.userId===me.id)n.read=true});persist();renderAll()}
+function renderNotifications(){
+ const items=notifications.filter(n=>n.userId===me.id);
+ const unread=items.filter(n=>!n.read).length;$('notifBadge').textContent=unread;$('notifBadge').classList.toggle('hidden',!unread);
+ const label={jadwal:'JADWAL',pengingat:'PENGINGAT',gcal:'GOOGLE CALENDAR',medis:'HASIL MEDIS'};
+ $('notificationList').innerHTML=items.length?items.slice(0,60).map(n=>`<div class="item" style="${n.read?'':'border-color:#b9d3e0;background:#f7fbfd'}"><div><h3 style="font-weight:${n.read?600:800}">${esc(n.message)}</h3><p>${esc(fmtDT(n.created))}</p></div><span class="tag ${n.kind==='gcal'?'gcal':n.kind==='pengingat'?'wait':''}">${label[n.kind]||'INFO'}</span></div>`).join(''):'<div class="empty">Belum ada notifikasi.</div>';
+}
+
+/* =========================================================
+   MODUL AKUISISI & PENGOLAHAN + KOMPRESI
+   ========================================================= */
+const MAX_INPUT=20*1024*1024,TARGET_SIZE=2*1024*1024,ALLOWED=['image/jpeg','image/png','image/webp'];
+const PRESETS={
+ Rontgen:{group:'Radiologi',maxDim:2048,q:.85,minPSNR:40},
+ USG:{group:'Radiologi',maxDim:2048,q:.85,minPSNR:40},
+ Laboratorium:{group:'Dokumen pendukung',maxDim:1600,q:.72,minPSNR:32}
+};
+const DB_NAME='MedicareDB_v3',STORE='medicalFiles';
+function dbOpen(){return new Promise((res,rej)=>{const r=indexedDB.open(DB_NAME,1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains(STORE))r.result.createObjectStore(STORE,{keyPath:'id'})};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+async function dbTx(mode,fn){const db=await dbOpen();return new Promise((res,rej)=>{const t=db.transaction(STORE,mode),r=fn(t.objectStore(STORE));t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error)})}
+const dbPut=v=>dbTx('readwrite',s=>s.put(v)),dbGet=id=>dbTx('readonly',s=>s.get(id)),dbAll=()=>dbTx('readonly',s=>s.getAll()),dbDel=id=>dbTx('readwrite',s=>s.delete(id));
+
+function addPendingFiles(input){
+ const cat=$('rcCategory').value;
+ [...(input.files||[])].forEach(file=>{
+  if(!ALLOWED.includes(file.type)){toast(`${file.name}: format harus JPG, PNG, atau WebP`);return}
+  if(file.size>MAX_INPUT){toast(`${file.name}: terlalu besar (maks. 20 MB)`);return}
+  pendingFiles.push({key:uid(),file,category:cat,url:URL.createObjectURL(file)});
+ });
+ if(input.value!==undefined)input.value='';renderPending();
+}
+function removePending(key){const p=pendingFiles.find(x=>x.key===key);if(p)URL.revokeObjectURL(p.url);pendingFiles=pendingFiles.filter(x=>x.key!==key);renderPending()}
+function renderPending(){
+ $('pendingFiles').innerHTML=pendingFiles.length?pendingFiles.map(p=>`<div class="pfile"><img src="${p.url}" alt="Pratinjau"><div class="meta"><strong>${esc(p.file.name)}</strong>${formatBytes(p.file.size)} • ${esc(p.file.type)} ${p.file.size>TARGET_SIZE?'<span class="tag wait">> 2 MB → dikompres otomatis</span>':''}<br>Kategori: <b>${esc(p.category)}</b> (${PRESETS[p.category].group})</div><button class="btn danger small" onclick="removePending(${p.key})">Hapus</button></div>`).join(''):'<span class="muted">Belum ada berkas dipilih.</span>';
+}
+/* Koreksi orientasi EXIF: createImageBitmap dengan imageOrientation 'from-image' */
+async function decodeOriented(file){
+ try{return await createImageBitmap(file,{imageOrientation:'from-image'})}catch(e){}
+ return await new Promise((res,rej)=>{const img=new Image();img.onload=()=>res(img);img.onerror=()=>rej(new Error('Gambar tidak dapat dibaca'));img.src=URL.createObjectURL(file)});
+}
+function canvasOf(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c}
+const toBlob=(c,type,q)=>new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error('Encode gagal')),type,q));
+let webpOK=null;
+async function supportsWebP(){if(webpOK===null){try{const b=await toBlob(canvasOf(2,2),'image/webp',.8);webpOK=b.type==='image/webp'}catch(e){webpOK=false}}return webpOK}
+function psnr(a,b){let mse=0;for(let i=0;i<a.length;i+=4){const r=a[i]-b[i],g=a[i+1]-b[i+1],bl=a[i+2]-b[i+2];mse+=r*r+g*g+bl*bl}mse/=(a.length/4)*3;return mse===0?99:10*Math.log10(255*255/mse)}
+async function processImage(file,category,meta){
+ const pre=PRESETS[category];
+ const src=await decodeOriented(file);
+ const sw=src.width,sh=src.height,fmt=(await supportsWebP())?'image/webp':'image/jpeg';
+ let maxDim=pre.maxDim,w,h,ref,blob,score,q,attempts=[],round=0;
+ while(true){
+  const scale=Math.min(1,maxDim/Math.max(sw,sh));w=Math.round(sw*scale);h=Math.round(sh*scale);
+  /* Resize dengan rasio aspek tetap (Canvas API) */
+  ref=canvasOf(w,h);const rctx=ref.getContext('2d',{willReadFrequently:true});
+  rctx.fillStyle='#fff';rctx.fillRect(0,0,w,h);rctx.imageSmoothingQuality='high';rctx.drawImage(src,0,0,w,h);
+  const refData=rctx.getImageData(0,0,w,h).data;
+  const tmp=canvasOf(w,h),tctx=tmp.getContext('2d',{willReadFrequently:true});
+  /* Kompresi adaptif: naikkan kualitas bila PSNR < ambang kategori */
+  q=pre.q;
+  while(true){
+   blob=await toBlob(ref,fmt,q);
+   const bmp=await createImageBitmap(blob);tctx.clearRect(0,0,w,h);tctx.drawImage(bmp,0,0);bmp.close&&bmp.close();
+   score=psnr(refData,tctx.getImageData(0,0,w,h).data);
+   attempts.push({q:Math.round(q*100),psnr:+score.toFixed(2),size:blob.size,dim:w+'×'+h});
+   if(score>=pre.minPSNR||q>=.97)break;
+   q=Math.min(.97,q+.04);
+  }
+  /* Batas ukuran hasil: maksimal 2 MB → bila masih lebih besar, resolusi diperkecil lalu dikompres ulang */
+  if(blob.size<=TARGET_SIZE||round>=8)break;
+  maxDim=Math.floor(Math.max(w,h)*Math.max(.5,Math.sqrt(TARGET_SIZE/blob.size)*.93));round++;
+ }
+ /* Thumbnail 240 px untuk tampilan riwayat yang cepat */
+ const ts=Math.min(1,240/Math.max(w,h)),th=canvasOf(Math.max(1,Math.round(w*ts)),Math.max(1,Math.round(h*ts)));
+ th.getContext('2d').drawImage(ref,0,0,th.width,th.height);
+ const thumb=await toBlob(th,fmt,.7);
+ src.close&&src.close();
+ return {blob,thumb,format:fmt,quality:Math.round(q*100),psnr:+score.toFixed(2),attempts,downscaled:round,width:w,height:h,origWidth:sw,origHeight:sh,
+  ratio:+(file.size/blob.size).toFixed(2),preset:pre,metadata:meta};
+}
+/* Ambil foto: Capacitor Camera di APK Android, input kamera (capture) di browser HP */
+async function takePhoto(){
+ const Cam=window.Capacitor?.Plugins?.Camera;
+ if(Cam&&window.Capacitor?.isNativePlatform?.()){
+  try{const ph=await Cam.getPhoto({quality:95,resultType:'dataUrl',source:'CAMERA',correctOrientation:true});
+   const b=await (await fetch(ph.dataUrl)).blob();
+   addPendingFiles({files:[new File([b],'foto-'+Date.now()+'.'+(ph.format||'jpg'),{type:b.type||'image/jpeg'})]});
+  }catch(e){if(!/cancel/i.test(e?.message||''))toast('Kamera tidak dapat dibuka')}
+  return;
+ }
+ $('fileCamera').click();
+}
+function quickAddAppointment(){showTab('schedule');$('bookingPanel').scrollIntoView({behavior:'smooth',block:'start'});$('apDoctor').focus()}
+function quickPhoto(){showTab('medical');$('recordPanel').scrollIntoView({behavior:'smooth',block:'start'})}
+/* Kompresi lossless (gzip/Deflate) untuk ringkasan catatan medis */
+async function gzipText(str){
+ const raw=new TextEncoder().encode(str);
+ if(!('CompressionStream' in window))return {gz:false,data:str,rawSize:raw.length,storedSize:raw.length};
+ const buf=new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());
+ /* Catatan sangat pendek bisa membesar karena header gzip → simpan versi yang lebih kecil */
+ if(buf.length>=raw.length)return {gz:false,data:str,rawSize:raw.length,storedSize:raw.length,note:'gzip tidak lebih kecil'};
+ let bin='';buf.forEach(b=>bin+=String.fromCharCode(b));
+ return {gz:true,data:btoa(bin),rawSize:raw.length,storedSize:buf.length};
+}
+async function gunzipText(o){
+ if(!o.gz)return o.data;
+ const bytes=Uint8Array.from(atob(o.data),c=>c.charCodeAt(0));
+ return await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+}
+
+/* Pencatatan hasil pemeriksaan + kontrol lanjutan */
+function fillRecordAppointments(){
+ const pid=Number($('rcPatient').value);
+ const list=appointments.filter(a=>a.patientId===pid&&a.doctorId===me?.id&&a.status==='Dikonfirmasi').sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+ $('rcAppointment').innerHTML='<option value="">— Tanpa janji (unggah berkas saja) —</option>'+list.map(a=>`<option value="${a.id}">${esc(a.type)} • ${esc(a.date)} ${esc(a.time)}</option>`).join('');
+}
+async function saveRecord(){
+ if(!requireDoctor())return;
+ const patientId=Number($('rcPatient').value),apptId=Number($('rcAppointment').value)||null,note=$('rcNote').value.trim(),advice=$('rcAdvice').value.trim(),cd=$('rcCtrlDate').value,ct=$('rcCtrlTime').value;
+ if(!patientId){toast('Pilih pasien');return}
+ if(!note&&!pendingFiles.length){toast('Isi catatan pemeriksaan atau unggah berkas hasil medis');return}
+ if((cd&&!ct)||(!cd&&ct)){toast('Lengkapi tanggal dan jam kontrol lanjutan');return}
+ if(cd&&new Date(cd+'T'+ct+':00')<=new Date()){toast('Jadwal kontrol harus di masa mendatang');return}
+ if(cd&&!validSlot(cd,ct)){toast('Jam kontrol harus dalam jam praktik 07.00–16.00 (Senin–Sabtu)');return}
+ if(cd&&slotTaken(me.id,cd,ct)){toast('Jam kontrol tersebut sudah terisi');return}
+ const btn=$('rcSubmit');btn.disabled=true;btn.textContent='Memproses berkas…';
+ try{
+  const patient=userById(patientId),recId=uid(),fileIds=[],results=[];
+  for(const p of pendingFiles){
+   const meta={tanggal:new Date().toISOString(),kategori:p.category,pasien:patient.name,emailPasien:patient.email,idPasien:patient.id,dokter:me.name,namaAsli:p.file.name,tipeAsli:p.file.type};
+   const r=await processImage(p.file,p.category,meta);
+   const id=uid(),ext=r.format==='image/webp'?'webp':'jpg';
+   await dbPut({id,recordId:recId,patientId,doctorId:me.id,category:p.category,filename:p.file.name.replace(/\.[^.]+$/,'')+'.'+ext,type:r.format,blob:r.blob,thumb:r.thumb,originalSize:p.file.size,storedSize:r.blob.size,thumbSize:r.thumb.size,
+    width:r.width,height:r.height,origWidth:r.origWidth,origHeight:r.origHeight,quality:r.quality,psnr:r.psnr,ratio:r.ratio,attempts:r.attempts,minPSNR:r.preset.minPSNR,group:r.preset.group,metadata:meta,created:meta.tanggal});
+   fileIds.push(id);results.push({name:p.file.name,...r,original:p.file.size});
+  }
+  const summary=await gzipText(JSON.stringify({note,advice}));
+  let controlId=null;
+  if(cd){const c=createAppointment({patientId,doctorId:me.id,date:cd,time:ct,type:'Kontrol lanjutan',place:apptId?appointments.find(a=>a.id===apptId)?.place:'',note:'Kontrol lanjutan dari pemeriksaan sebelumnya',parentId:apptId});controlId=c.id}
+  if(apptId){const a=appointments.find(x=>x.id===apptId);a.status='Selesai';a.updated=new Date().toISOString();cancelReminders(a.id)}
+  records.push({id:recId,patientId,doctorId:me.id,appointmentId:apptId,summary,controlId,fileIds,created:new Date().toISOString()});
+  notify(patientId,`${me.name} menambahkan hasil pemeriksaan${fileIds.length?` dan ${fileIds.length} berkas hasil medis`:''} ke riwayat medis Anda.`,'medis');
+  persist();
+  $('processResult').innerHTML=`<div class="result"><b>Tersimpan.</b> Catatan: ${summary.gz?'dikompres gzip':'disimpan tanpa gzip (catatan terlalu pendek)'} ${summary.rawSize} B → ${summary.storedSize} B.${results.map(r=>`<br>• ${esc(r.name)}: ${r.origWidth}×${r.origHeight} → ${r.width}×${r.height}px, ${formatBytes(r.original)} → ${formatBytes(r.blob.size)} (rasio ${r.ratio}:1), ${r.format.split('/')[1].toUpperCase()} q${r.quality}, PSNR ${r.psnr} dB${r.downscaled?` — resolusi diperkecil ${r.downscaled}× agar ≤ 2 MB`:''}${r.attempts.length>1&&!r.downscaled?` — kualitas dinaikkan ${r.attempts.length-1}× (adaptif)`:''}`).join('')}${controlId?'<br>• Jadwal kontrol lanjutan dibuat (status Dikonfirmasi).':''}</div>`;
+  pendingFiles.forEach(p=>URL.revokeObjectURL(p.url));pendingFiles=[];
+  ['rcNote','rcAdvice','rcCtrlDate'].forEach(id=>$(id).value='');refreshSlots('rcCtrlTime',me.id,'');
+  fillRecordAppointments();renderPending();await renderAll();toast('Hasil pemeriksaan tersimpan');
+ }catch(e){console.error(e);toast('Gagal memproses berkas: '+e.message)}
+ finally{btn.disabled=false;btn.textContent='Simpan hasil pemeriksaan'}
+}
+async function renderMedical(){
+ objectUrls.forEach(u=>URL.revokeObjectURL(u));objectUrls=[];
+ let recs=myRecords();const f=Number($('medicalFilter').value);if(isDoctor()&&f)recs=recs.filter(r=>r.patientId===f);
+ recs.sort((a,b)=>b.created.localeCompare(a.created));
+ if(!recs.length){$('medicalList').innerHTML=`<div class="empty">${isDoctor()?'Belum ada riwayat kunjungan.':'Belum ada riwayat medis dari dokter.'}</div>`;return}
+ const files=await dbAll();const byId=Object.fromEntries(files.map(x=>[x.id,x]));
+ const html=[];
+ for(const r of recs){
+  let s={note:'',advice:''};try{s=JSON.parse(await gunzipText(r.summary))}catch(e){}
+  const appt=appointments.find(a=>a.id===r.appointmentId),ctrl=appointments.find(a=>a.id===r.controlId);
+  const fl=r.fileIds.map(id=>byId[id]).filter(Boolean);
+  html.push(`<div class="record"><h3>${appt?esc(appt.type)+' • '+esc(fmtDate(appt.date)):'Hasil medis • '+esc(fmtDT(r.created))}</h3>
+   <p class="muted">${isDoctor()?'Pasien: '+esc(nameOf(r.patientId))+' • ':''}Dokter: ${esc(nameOf(r.doctorId))} • Dicatat ${esc(fmtDT(r.created))}</p>
+   ${s.note?`<div class="sec"><b>Catatan pemeriksaan</b>${esc(s.note)}</div>`:''}
+   ${s.advice?`<div class="sec"><b>Saran kesehatan</b>${esc(s.advice)}</div>`:''}
+   ${ctrl?`<div class="sec"><b>Jadwal kontrol berikutnya</b>${esc(fmtDate(ctrl.date))} pukul ${esc(ctrl.time)} ${statusTag(ctrl.status)}</div>`:''}
+   ${fl.length?`<div class="sec"><b>Berkas hasil medis (${fl.length})</b><div class="thumbs">${fl.map(x=>{const u=URL.createObjectURL(x.thumb);objectUrls.push(u);return `<div class="tcard" onclick="viewFile(${x.id})"><img src="${u}" alt="Thumbnail ${esc(x.category)}" loading="lazy">${esc(x.category)} • ${formatBytes(x.storedSize)}</div>`}).join('')}</div></div>`:''}
+   <p class="muted" style="margin-top:10px;font-size:11.5px">Ringkasan catatan tersimpan ${r.summary.gz?'terkompresi gzip':'tanpa kompresi'}: ${r.summary.rawSize} B → ${r.summary.storedSize} B</p></div>`);
+ }
+ $('medicalList').innerHTML=html.join('');
+}
+async function viewFile(id){
+ const x=await dbGet(id);if(!x)return;
+ if(!isDoctor()&&x.patientId!==me.id){toast('Akses ditolak');return}
+ const u=URL.createObjectURL(x.blob);
+ modal(`<div class="viewer"><h2>${esc(x.category)} • ${esc(x.metadata.pasien)}</h2><img src="${u}" alt="Hasil medis">
+ <div class="kv"><div>Nama berkas</div><div>${esc(x.filename)}</div><div>Kategori / preset</div><div>${esc(x.category)} — ${esc(x.group)} (PSNR min ${x.minPSNR} dB)</div>
+ <div>Resolusi</div><div>${x.origWidth}×${x.origHeight} → ${x.width}×${x.height} px</div><div>Ukuran</div><div>${formatBytes(x.originalSize)} → ${formatBytes(x.storedSize)} (rasio ${x.ratio}:1) • thumbnail ${formatBytes(x.thumbSize)}</div>
+ <div>Format / kualitas</div><div>${esc(x.type)} • q${x.quality}</div><div>PSNR</div><div>${x.psnr} dB${x.attempts.length>1?` (iterasi: ${x.attempts.map(a=>'q'+a.q+'='+a.psnr+'dB').join(' → ')})`:''}</div>
+ <div>Tanggal</div><div>${esc(fmtDT(x.metadata.tanggal))}</div><div>Identitas pasien</div><div>${esc(x.metadata.pasien)} (${esc(x.metadata.emailPasien)})</div><div>Diunggah oleh</div><div>${esc(x.metadata.dokter)}</div></div>
+ <div class="modal-actions">${isDoctor()?`<button class="btn danger" onclick="deleteFile(${x.id})">Hapus</button>`:''}<a class="btn secondary" style="text-decoration:none" href="${u}" download="${esc(x.filename)}">Unduh</a><button class="btn" onclick="closeModal()">Tutup</button></div></div>`,true,()=>URL.revokeObjectURL(u));
+}
+async function deleteFile(id){
+ if(!requireDoctor()||!confirm('Hapus berkas hasil medis ini?'))return;
+ await dbDel(id);records.forEach(r=>r.fileIds=r.fileIds.filter(f=>f!==id));persist();closeModal();renderAll();toast('Berkas dihapus');
+}
+
+/* =========================================================
+   Modal & render umum
+   ========================================================= */
+let modalCleanup=null;
+function modal(html,wide=false,cleanup=null){closeModal();modalCleanup=cleanup;$('modalRoot').innerHTML=`<div class="modal-bg" onclick="if(event.target===this)closeModal()"><div class="modal${wide?' wide':''}">${html}</div></div>`}
+function closeModal(){$('modalRoot').innerHTML='';if(modalCleanup){modalCleanup();modalCleanup=null}}
+async function renderAll(){
+ if(!me)return;
+ renderAppointments();renderNotifications();
+ if(!$('tab-account').classList.contains('hidden')){renderGcalBox();const me_=me;$('accName').textContent=me_.name;$('accEmail').textContent=me_.email;$('accRole').textContent=isDoctor()?'DOKTER':'PASIEN'}
+ renderReminders();
+ const mine=myAppointments(),now=new Date();
+ if(isDoctor()){
+  $('stat1').textContent=mine.filter(a=>a.status!=='Dibatalkan'&&a.date===localDateStr()).length;
+  $('stat2').textContent=mine.filter(a=>a.status==='Dikonfirmasi'&&apptStart(a)>=now).length;
+ }else{
+  $('stat1').textContent=mine.filter(a=>a.status==='Dikonfirmasi'&&apptStart(a)>=now).length;
+  $('stat2').textContent=reminders.filter(r=>r.userId===me.id&&!r.fired).length;
+ }
+ $('stat3').textContent=myRecords().length;
+ if(!$('tab-medical').classList.contains('hidden'))await renderMedical();
+}
+
+/* Init */
+seed();renderPending();
+(function(){const sid=load(K.session,null),u=sid&&userById(sid);if(u)startSession(u)})();
+window.addEventListener('storage',()=>{users=load(K.users,[]);appointments=load(K.appts,[]);notifications=load(K.notifs,[]);reminders=load(K.reminders,[]);records=load(K.records,[]);if(me){me=userById(me.id)||me;renderAll()}});
+</script>
+</body>
+</html>
