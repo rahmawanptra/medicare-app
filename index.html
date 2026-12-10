@@ -93,7 +93,7 @@ footer{text-align:center;color:#91a0ac;font-size:12px;padding:25px;line-height:1
      </div>
      <button class="btn" onclick="addAppointment()">Buat janji temu</button>
     </div>
-    <div class="panel"><div class="panel-head"><h2 id="scheduleTitle">Jadwal temu</h2><select id="scheduleFilter" onchange="renderAppointments()" style="padding:7px 10px;border:1px solid var(--line);border-radius:9px"><option value="today">Hari ini</option><option value="upcoming">Mendatang</option><option value="all">Semua</option><option value="done">Selesai / dibatalkan</option></select></div><div id="appointmentList" class="list"></div></div>
+    <div class="panel"><div class="panel-head"><h2 id="scheduleTitle">Jadwal temu</h2><select id="scheduleFilter" onchange="renderAppointments()" style="padding:7px 10px;border:1px solid var(--line);border-radius:9px"><option value="today">Hari ini</option><option value="upcoming">Mendatang</option><option value="all">Semua</option><option value="done">Selesai</option></select></div><div id="appointmentList" class="list"></div></div>
    </section>
 
    <!-- Akun -->
@@ -245,7 +245,6 @@ function startSession(u){
  const doc=isDoctor();
  $('subGreeting').textContent=doc?'Lihat pasien yang janji temu dan catat hasil pemeriksaan.':'Buat janji temu dengan dokter, pantau pengingat, dan lihat riwayat medis Anda.';
  $('rolePill').textContent=doc?'DOKTER':'PASIEN';
- $('scheduleFilter').querySelector('option[value=done]').textContent=doc?'Selesai / dibatalkan':'Selesai';
  document.querySelectorAll('.doctor-only').forEach(el=>el.classList.toggle('hidden',!doc));
  document.querySelectorAll('.patient-only').forEach(el=>el.classList.toggle('hidden',doc));
  $('scheduleTitle').textContent=doc?'Pasien yang janji temu':'Janji temu saya';$('scheduleFilter').value=doc?'today':'upcoming';
@@ -324,33 +323,6 @@ function createAppointment({patientId,doctorId,date,time,type,place,note,parentI
   notify(patientId,`${nameOf(doctorId)} menjadwalkan ${type.toLowerCase()} untuk Anda: ${when}.`,'jadwal');
  }
  scheduleReminders(a);syncGoogleCalendar(a,'create');persist();return a;
-}
-function ownAppt(id){const a=appointments.find(x=>x.id===id);if(!a||a.patientId!==me.id){toast('Akses ditolak');return null}return a}
-function editAppointment(id){
- if(!requirePatient())return;const a=ownAppt(id);if(!a)return;
- modal(`<h2>Ubah janji temu</h2><p class="muted">${esc(nameOf(a.doctorId))} • ${esc(a.type)}</p>
- <div class="formgrid"><div class="field"><label for="edDate">Tanggal</label><input id="edDate" type="date" min="${localDateStr()}" value="${a.date}" onchange="refreshSlots('edTime',${a.doctorId},this.value,${a.id})"></div><div class="field"><label for="edTime">Jam</label><select id="edTime"></select></div>
- <div class="field full"><label for="edNote">Keluhan</label><textarea id="edNote" rows="2">${esc(a.note)}</textarea></div></div>
- <div class="notice">Pengingat lama dibatalkan dan dibuat ulang; acara Google Calendar ikut diperbarui; dokter mendapat notifikasi.</div>
- <div class="modal-actions"><button class="btn secondary" onclick="closeModal()">Batal</button><button class="btn" onclick="saveEdit(${a.id})">Simpan perubahan</button></div>`);
- refreshSlots('edTime',a.doctorId,a.date,a.id,a.time);
-}
-function saveEdit(id){
- const a=ownAppt(id);if(!a)return;const date=$('edDate').value,time=$('edTime').value;
- if(!date||!time){toast('Tanggal dan jam wajib diisi');return}
- if(new Date(date+'T'+time+':00')<=new Date()){toast('Pilih tanggal dan jam yang akan datang');return}
- if(!validSlot(date,time)){toast('Jam harus dalam jam praktik 07.00–16.00 (Senin–Sabtu)');return}
- if(slotTaken(a.doctorId,date,time,a.id)){toast('Jam tersebut sudah terisi di jadwal dokter');return}
- const old=a.date+' '+a.time;a.date=date;a.time=time;a.note=$('edNote').value.trim();a.updated=new Date().toISOString();
- notify(a.doctorId,`${nameOf(a.patientId)} mengubah janji temu dari ${old} menjadi ${fmtDate(date)} pukul ${time}.`,'jadwal');
- scheduleReminders(a);syncGoogleCalendar(a,'update');persist();closeModal();renderAll();toast('Janji temu diperbarui • pengingat dijadwalkan ulang');
-}
-function cancelAppointment(id){
- if(!requirePatient())return;const a=ownAppt(id);if(!a)return;
- if(!confirm('Batalkan janji temu ini?'))return;
- a.status='Dibatalkan';a.updated=new Date().toISOString();
- notify(a.doctorId,`${nameOf(a.patientId)} membatalkan janji temu ${fmtDate(a.date)} pukul ${a.time}.`,'jadwal');
- cancelReminders(a.id);syncGoogleCalendar(a,'delete');persist();renderAll();toast('Janji temu dibatalkan');
 }
 function goRecord(id){const a=appointments.find(x=>x.id===id);if(!a)return;showTab('medical');$('rcPatient').value=a.patientId;fillRecordAppointments();$('rcAppointment').value=a.id;$('rcNote').focus()}
 function statusTag(s){return `<span class="tag ${s==='Dikonfirmasi'?'ok':s==='Dibatalkan'?'no':''}">${esc(s.toUpperCase())}</span>`}
