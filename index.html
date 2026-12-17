@@ -155,18 +155,31 @@ footer{text-align:center;color:#91a0ac;font-size:12px;padding:25px;line-height:1
 <div id="modalRoot"></div>
 <div id="toast" class="toast hidden"></div>
 
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 'use strict';
 /* =========================================================
    Utilitas & penyimpanan
    ========================================================= */
 const $=id=>document.getElementById(id);
+/* =========================================================
+   DATABASE PUSAT (Firebase) — isi FIREBASE_CONFIG agar dokter & pasien bisa login Google
+   dari perangkat/akun berbeda dan data janji temu saling terhubung.
+   Kosong = mode lokal lama (Local Storage). Lihat SETUP-FIREBASE.md
+   ========================================================= */
+const FIREBASE_CONFIG={apiKey:'AIzaSyA1BvfNouR724MeM2hSp7u0G1zRg2CXaqc',authDomain:'medicare-3377a.firebaseapp.com',projectId:'medicare-3377a',appId:'1:646457379096:web:b47224a7fe57d3be3b366d'};
+const DOCTOR_EMAILS=['dwirahmawanputra6@gmail.com']; /* email yang otomatis menjadi DOKTER; email lain = PASIEN */
+function cloudOn(){return !!FIREBASE_CONFIG.apiKey&&/^https?:$/.test(location.protocol)&&!window.Capacitor?.isNativePlatform?.()}
+function numId(s){let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return 4294967296*(2097151&h2)+(h1>>>0)}
 const K={users:'mc_users',session:'mc_session',appts:'mc_appointments_v3',notifs:'mc_notifications_v3',reminders:'mc_reminders_v3',records:'mc_records_v3'};
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const save=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
-let users=load(K.users,[]),appointments=load(K.appts,[]),notifications=load(K.notifs,[]),reminders=load(K.reminders,[]),records=load(K.records,[]);
+const CL=cloudOn();
+let users=CL?[]:load(K.users,[]),appointments=CL?[]:load(K.appts,[]),notifications=CL?[]:load(K.notifs,[]),reminders=load(K.reminders,[]),records=CL?[]:load(K.records,[]);
 let me=null,calendarDate=new Date(),selectedDay=null,pendingFiles=[],objectUrls=[];
-function persist(){save(K.users,users);save(K.appts,appointments);save(K.notifs,notifications);save(K.reminders,reminders);save(K.records,records)}
+function persist(){if(cloudOn()){cloudPersist();return}save(K.users,users);save(K.appts,appointments);save(K.notifs,notifications);save(K.reminders,reminders);save(K.records,records)}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function toast(msg){const t=$('toast');t.textContent=msg;t.classList.remove('hidden');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.add('hidden'),3200)}
 function uid(){return Date.now()*1000+Math.floor(Math.random()*1000)}
@@ -184,6 +197,7 @@ const nameOf=id=>userById(id)?.name||'(akun dihapus)';
 
 /* Akun demo sesuai proposal */
 function seed(){
+ if(cloudOn())return;
  if(!users.some(u=>u.email==='pasien@medicare.test'))users.push({id:1,name:'Budi Santoso',email:'pasien@medicare.test',password:'pasien123',role:'patient',provider:'email',googleEmail:'',gcalSync:true,created:new Date().toISOString()});
  if(!users.some(u=>u.email==='dokter@medicare.test'))users.push({id:2,name:'dr. Andi Pratama',email:'dokter@medicare.test',password:'dokter123',role:'doctor',provider:'email',googleEmail:'',gcalSync:true,created:new Date().toISOString()});
  persist();
@@ -255,7 +269,7 @@ function startSession(u){
  $('stat3Label').textContent=doc?'Riwayat kunjungan':'Riwayat medis';
  fillPatientSelects();showTab('schedule');checkDueReminders();flushPending(false);
 }
-function logout(){me=null;localStorage.removeItem(K.session);$('appScreen').classList.add('hidden');$('logoutBtn').classList.add('hidden');$('userLabel').textContent='Sistem Manajemen Janji Temu Medis';$('loginPassword').value='';showAuth('login')}
+function logout(){if(cloudOn())cloudLogout();me=null;localStorage.removeItem(K.session);$('appScreen').classList.add('hidden');$('logoutBtn').classList.add('hidden');$('userLabel').textContent='Sistem Manajemen Janji Temu Medis';$('loginPassword').value='';showAuth('login')}
 const isDoctor=()=>me&&me.role==='doctor';
 function requireDoctor(){if(!isDoctor()){toast('Akses ditolak: hanya dokter yang dapat melakukan tindakan ini');return false}return true}
 /* RBAC data: pasien hanya melihat datanya sendiri, dokter melihat data pasien yang ia tangani */
@@ -368,7 +382,7 @@ const GCAL_SCOPE='https://www.googleapis.com/auth/calendar.events';
 const GCAL_API='https://www.googleapis.com/calendar/v3/calendars/primary/events';
 const isNative=()=>!!window.Capacitor?.isNativePlatform?.();
 /* OAuth web (GIS) tidak andal di WebView Android; di APK dipakai kalender bawaan HP (form terisi). Sinkron asli = versi web/HTTPS. */
-const gcalReal=()=>!!GOOGLE_CLIENT_ID&&/^https?:$/.test(location.protocol)&&!isNative();
+const gcalReal=()=>cloudOn()||(!!GOOGLE_CLIENT_ID&&/^https?:$/.test(location.protocol)&&!isNative());
 /* window.open(...,'noopener') tidak membuka apa pun di WebView Android -> pakai Browser plugin bila ada */
 function openExternal(url){
  try{
@@ -387,6 +401,7 @@ function savedToken(){try{const t=JSON.parse(sessionStorage.getItem('mc_gtoken_'
 /* Minta access token Google (OAuth 2.0 token model). Harus dipanggil dari klik pengguna bila belum ada token. */
 async function getGoogleToken(prompt=''){
  const t=savedToken();if(t)return t;
+ if(cloudOn())return cloudToken();
  await loadGIS();
  return new Promise((res,rej)=>{
   const tc=google.accounts.oauth2.initTokenClient({client_id:GOOGLE_CLIENT_ID,scope:GCAL_SCOPE,hint:me.googleEmail||me.email,
@@ -406,7 +421,7 @@ function eventBody(a,side){
  const s=apptStart(a),e=new Date(s.getTime()+PRAKTIK.step*60000),p=userById(a.patientId),pe=p?.googleEmail||p?.email;
  return {summary:calendarTitle(a,side),description:calendarDescription(a),location:a.place||'',
   start:{dateTime:s.toISOString(),timeZone:TZ},end:{dateTime:e.toISOString(),timeZone:TZ},
-  attendees:side==='doctor'&&pe?[{email:pe,displayName:p.name}]:[],
+  attendees:[], /* tiap pihak punya acara sendiri di kalendernya (tanpa undangan ganda) */
   reminders:{useDefault:false,overrides:[{method:'popup',minutes:1440},{method:'popup',minutes:180},{method:'popup',minutes:30}]},
   extendedProperties:{private:{medicareId:String(a.id)}}};
 }
@@ -444,7 +459,7 @@ async function flushPending(interactive=false){
  flushing=true;const side=isDoctor()?'doctor':'patient';let ok=0,err=null;
  try{
   if(!savedToken()){if(!interactive){renderAll();return}await getGoogleToken('')}
-  for(const a of list){try{await pushReal(a,side);ok++}catch(e){if(e.message==='NEED_AUTH'){err='Sesi Google habis. Klik "Sinkronkan sekarang".';break}err=e.message}}
+  for(const a of list){try{await pushReal(a,side);ok++;persist()}catch(e){if(e.message==='NEED_AUTH'){err='Sesi Google habis. Klik "Sinkronkan sekarang".';break}err=e.message}}
  }catch(e){err=e.message}
  finally{flushing=false;persist();renderAll()}
  if(ok)toast(`✓ ${ok} jadwal ditulis ke Google Calendar (${me.googleEmail})`);
@@ -768,7 +783,7 @@ async function saveRecord(){
    const id=uid(),ext=r.format==='image/webp'?'webp':'jpg';
    await dbPut({id,recordId:recId,patientId,doctorId:me.id,category:p.category,filename:p.file.name.replace(/\.[^.]+$/,'')+'.'+ext,type:r.format,blob:r.blob,thumb:r.thumb,originalSize:p.file.size,storedSize:r.blob.size,thumbSize:r.thumb.size,
     width:r.width,height:r.height,origWidth:r.origWidth,origHeight:r.origHeight,quality:r.quality,psnr:r.psnr,ratio:r.ratio,attempts:r.attempts,minPSNR:r.preset.minPSNR,group:r.preset.group,metadata:meta,created:meta.tanggal});
-   fileIds.push(id);results.push({name:p.file.name,...r,original:p.file.size});
+   cloudPutFile(id).catch(e=>console.warn(e));fileIds.push(id);results.push({name:p.file.name,...r,original:p.file.size});
   }
   const summary=await gzipText(JSON.stringify({note,advice}));
   let controlId=null;
@@ -789,7 +804,7 @@ async function renderMedical(){
  let recs=myRecords();const f=Number($('medicalFilter').value);if(isDoctor()&&f)recs=recs.filter(r=>r.patientId===f);
  recs.sort((a,b)=>b.created.localeCompare(a.created));
  if(!recs.length){$('medicalList').innerHTML=`<div class="empty">${isDoctor()?'Belum ada riwayat kunjungan.':'Belum ada riwayat medis dari dokter.'}</div>`;return}
- const files=await dbAll();const byId=Object.fromEntries(files.map(x=>[x.id,x]));
+ await cloudFetchFiles(recs);const files=await dbAll();const byId=Object.fromEntries(files.map(x=>[x.id,x]));
  const html=[];
  for(const r of recs){
   let s={note:'',advice:''};try{s=JSON.parse(await gunzipText(r.summary))}catch(e){}
@@ -806,7 +821,7 @@ async function renderMedical(){
  $('medicalList').innerHTML=html.join('');
 }
 async function viewFile(id){
- const x=await dbGet(id);if(!x)return;
+ const x=await dbGet(id);if(!x)return;if(!x.blob)x.blob=x.thumb;
  if(!isDoctor()&&x.patientId!==me.id){toast('Akses ditolak');return}
  const u=URL.createObjectURL(x.blob);
  modal(`<div class="viewer"><h2>${esc(x.category)} • ${esc(x.metadata.pasien)}</h2><img src="${u}" alt="Hasil medis">
@@ -818,7 +833,7 @@ async function viewFile(id){
 }
 async function deleteFile(id){
  if(!requireDoctor()||!confirm('Hapus berkas hasil medis ini?'))return;
- await dbDel(id);records.forEach(r=>r.fileIds=r.fileIds.filter(f=>f!==id));persist();closeModal();renderAll();toast('Berkas dihapus');
+ await dbDel(id);cloudDelFile(id);records.forEach(r=>r.fileIds=r.fileIds.filter(f=>f!==id));persist();closeModal();renderAll();toast('Berkas dihapus');
 }
 
 /* =========================================================
@@ -844,10 +859,121 @@ async function renderAll(){
  if(!$('tab-medical').classList.contains('hidden'))await renderMedical();
 }
 
+
+/* =========================================================
+   LAPISAN DATABASE PUSAT — Firebase Auth (Google) + Firestore
+   ========================================================= */
+let cloudUnsubs=[],cloudCache={},cloudStarting=false,cloudErrAt=0,cloudRT=null;
+const uidOf=id=>users.find(u=>u.id===id)?.uid;
+const cloudErr=e=>{console.error(e);if(Date.now()-cloudErrAt>4000){cloudErrAt=Date.now();toast('Database: '+(e.code==='permission-denied'?'akses ditolak (cek rules Firestore)':e.message))}};
+const b2d=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});
+const d2b=async d=>(await fetch(d)).blob();
+function applyCloudUI(){
+ const s=$('loginScreen');
+ [...s.children].forEach(el=>{if(!el.classList.contains('login-logo')&&!el.classList.contains('google'))el.style.display='none'});
+ const g=s.querySelector('.btn.google');g.setAttribute('onclick','cloudLogin()');g.innerHTML='<span class="gmark">G</span>Masuk dengan Google';
+ const n=document.createElement('p');n.className='muted';n.style.cssText='text-align:center;margin-top:14px';
+ n.textContent='Masuk memakai akun Google masing-masing. Email dokter terdaftar masuk sebagai Dokter; email lain masuk sebagai Pasien.';g.after(n);
+ document.querySelector('footer').innerHTML='Medicare • Prototype Sistem Multimedia Kelompok 2 • Data tersimpan di database pusat (Firebase Firestore); login dan Google Calendar memakai akun Google asli';
+}
+async function cloudLogin(){
+ try{
+  const p=new firebase.auth.GoogleAuthProvider();p.addScope(GCAL_SCOPE);p.setCustomParameters({prompt:'select_account'});
+  const r=await firebase.auth().signInWithPopup(p);
+  const tok=r.credential?.accessToken;
+  if(tok)sessionStorage.setItem('mc_gtoken_'+numId(r.user.uid),JSON.stringify({token:tok,exp:Date.now()+3500e3}));
+  await cloudStart(r.user);flushPending(false);
+ }catch(e){toast('Login Google gagal: '+(e.code==='auth/popup-closed-by-user'?'jendela ditutup':e.code==='auth/popup-blocked'?'popup diblokir browser':e.message))}
+}
+async function cloudToken(){
+ const p=new firebase.auth.GoogleAuthProvider();p.addScope(GCAL_SCOPE);p.setCustomParameters({login_hint:me.email});
+ const r=await firebase.auth().currentUser.reauthenticateWithPopup(p),t=r.credential.accessToken;
+ sessionStorage.setItem('mc_gtoken_'+me.id,JSON.stringify({token:t,exp:Date.now()+3500e3}));return t;
+}
+async function cloudStart(fu){
+ if(cloudStarting||me)return;cloudStarting=true;
+ try{
+  const db=firebase.firestore(),email=(fu.email||'').toLowerCase(),ref=db.collection('users').doc(fu.uid);
+  const old=(await ref.get()).data()||null;
+  const role=DOCTOR_EMAILS.length?(DOCTOR_EMAILS.map(x=>x.toLowerCase()).includes(email)?'doctor':'patient'):(old?.role||$('loginRole').value||'patient');
+  const u={...(old||{}),id:numId(fu.uid),uid:fu.uid,name:old?.name||fu.displayName||email.split('@')[0],email,googleEmail:email,role,provider:'google',
+   gcalSync:old?.gcalSync??true,gcalReal:true,created:old?.created||new Date().toISOString()};
+  await ref.set(u,{merge:true});
+  await cloudListen(fu.uid);
+  let mine=userById(u.id);if(!mine){users.push(u);mine=u}
+  startSession(mine);syncAllFor(mine);flushPending(false);
+ }catch(e){cloudErr(e);firebase.auth().signOut()}
+ finally{cloudStarting=false}
+}
+function cloudMerge(coll,arr,snap){
+ snap.docChanges().forEach(ch=>{
+  const d=ch.doc.data(),i=arr.findIndex(x=>x.id===d.id),path=coll+'/'+ch.doc.id;
+  if(ch.type==='removed'){if(i>=0)arr.splice(i,1);delete cloudCache[path];return}
+  cloudCache[path]=Object.fromEntries(Object.keys(d).map(k=>[k,JSON.stringify(d[k])]));
+  const c={...d};delete c._u;
+  if(i>=0){const o=arr[i];Object.keys(o).forEach(k=>delete o[k]);Object.assign(o,c)}else arr.push(c);
+ });
+}
+function cloudListen(uid){
+ const db=firebase.firestore();cloudUnsubs.forEach(f=>f());cloudUnsubs=[];
+ const watch=(coll,arr,q)=>new Promise(res=>{let first=true;
+  cloudUnsubs.push(q.onSnapshot(sn=>{cloudMerge(coll,arr,sn);if(first){first=false;res()}else cloudAfter(coll)},e=>{cloudErr(e);res()}))});
+ const mineQ=c=>db.collection(c).where('_u','array-contains',uid);
+ return Promise.all([watch('users',users,db.collection('users')),watch('appointments',appointments,mineQ('appointments')),
+  watch('notifications',notifications,mineQ('notifications')),watch('records',records,mineQ('records'))]).then(()=>notifications.sort((a,b)=>b.created.localeCompare(a.created)));
+}
+function cloudAfter(coll){
+ if(!me)return;
+ if(coll==='users'){const a=$('apDoctor').value,b=$('rcPatient').value;fillPatientSelects();if(a)$('apDoctor').value=a;if(b)$('rcPatient').value=b}
+ if(coll==='appointments'){const t=$('apTime').value;refreshBookingSlots();if(t)$('apTime').value=t}
+ if(coll==='notifications')notifications.sort((a,b)=>b.created.localeCompare(a.created));
+ clearTimeout(cloudRT);cloudRT=setTimeout(()=>{renderAll();flushPending(false)},150);
+}
+function cloudPersist(){
+ save(K.reminders,reminders);
+ if(!me)return;
+ const db=firebase.firestore();
+ const put=(coll,docId,o,acl)=>{
+  const path=coll+'/'+docId,prev=cloudCache[path],ch={},cur={};
+  for(const k in o){if(o[k]===undefined)continue;const j=JSON.stringify(o[k]);cur[k]=j;if(!prev||prev[k]!==j)ch[k]=JSON.parse(j)}
+  if(!Object.keys(ch).length)return;
+  if(acl){const _u=acl.filter(Boolean);if(!_u.length)return;if(!prev)ch._u=[...new Set(_u)]}
+  cloudCache[path]={...(prev||{}),...cur};
+  db.collection(coll).doc(String(docId)).set(ch,{merge:true}).catch(e=>{delete cloudCache[path];cloudErr(e)});
+ };
+ put('users',me.uid,me,null);
+ appointments.forEach(a=>put('appointments',a.id,a,[uidOf(a.patientId),uidOf(a.doctorId)]));
+ records.forEach(r=>put('records',r.id,r,[uidOf(r.patientId),uidOf(r.doctorId)]));
+ notifications.forEach(n=>put('notifications',n.id,n,[uidOf(n.userId)]));
+}
+async function cloudPutFile(id){
+ const x=await dbGet(id);if(!x)return;
+ const doc={...x,_u:[uidOf(x.patientId),uidOf(x.doctorId)].filter(Boolean),blob:null,thumb:await b2d(x.thumb)};
+ /* batas dokumen Firestore 1 MiB: berkas besar hanya disimpan thumbnail-nya di cloud */
+ if(x.blob.size+x.thumb.size<=690000){doc.blob=await b2d(x.blob);doc.cloudFull=true}else doc.cloudFull=false;
+ await firebase.firestore().collection('files').doc(String(id)).set(doc);
+}
+function cloudDelFile(id){if(cloudOn())firebase.firestore().collection('files').doc(String(id)).delete().catch(()=>{})}
+async function cloudFetchFiles(recs){
+ if(!cloudOn())return;
+ const have=new Set((await dbAll()).map(x=>x.id)),db=firebase.firestore();
+ for(const id of recs.flatMap(r=>r.fileIds||[])){
+  if(have.has(id))continue;
+  try{const sn=await db.collection('files').doc(String(id)).get();if(!sn.exists)continue;
+   const d=sn.data();delete d._u;d.thumb=await d2b(d.thumb);d.blob=d.blob?await d2b(d.blob):null;await dbPut(d)}catch(e){cloudErr(e)}
+ }
+}
+function cloudLogout(){
+ cloudUnsubs.forEach(f=>f());cloudUnsubs=[];cloudCache={};
+ [users,appointments,notifications,records].forEach(a=>a.length=0);
+ sessionStorage.removeItem('mc_gtoken_'+me?.id);firebase.auth().signOut();
+}
+
 /* Init */
 seed();renderPending();
-(function(){const sid=load(K.session,null),u=sid&&userById(sid);if(u)startSession(u)})();
-window.addEventListener('storage',()=>{users=load(K.users,[]);appointments=load(K.appts,[]);notifications=load(K.notifs,[]);reminders=load(K.reminders,[]);records=load(K.records,[]);if(me){me=userById(me.id)||me;renderAll()}});
+if(cloudOn()){firebase.initializeApp(FIREBASE_CONFIG);applyCloudUI();firebase.auth().onAuthStateChanged(fu=>{if(fu&&!me)cloudStart(fu)})}
+else(function(){const sid=load(K.session,null),u=sid&&userById(sid);if(u)startSession(u)})();
+window.addEventListener('storage',()=>{if(cloudOn())return;users=load(K.users,[]);appointments=load(K.appts,[]);notifications=load(K.notifs,[]);reminders=load(K.reminders,[]);records=load(K.records,[]);if(me){me=userById(me.id)||me;renderAll()}});
 </script>
 </body>
 </html>
