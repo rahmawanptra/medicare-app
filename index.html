@@ -366,7 +366,17 @@ function renderAppointments(){
 const GOOGLE_CLIENT_ID='';
 const GCAL_SCOPE='https://www.googleapis.com/auth/calendar.events';
 const GCAL_API='https://www.googleapis.com/calendar/v3/calendars/primary/events';
-const gcalReal=()=>!!GOOGLE_CLIENT_ID&&/^https?:$/.test(location.protocol);
+const isNative=()=>!!window.Capacitor?.isNativePlatform?.();
+/* OAuth web (GIS) tidak andal di WebView Android; di APK dipakai kalender bawaan HP (form terisi). Sinkron asli = versi web/HTTPS. */
+const gcalReal=()=>!!GOOGLE_CLIENT_ID&&/^https?:$/.test(location.protocol)&&!isNative();
+/* window.open(...,'noopener') tidak membuka apa pun di WebView Android -> pakai Browser plugin bila ada */
+function openExternal(url){
+ try{
+  const B=window.Capacitor?.Plugins?.Browser;
+  if(isNative()){if(B?.open){B.open({url});return}window.location.href=url;return}
+  const l=document.createElement('a');l.href=url;l.target='_blank';l.rel='noopener noreferrer';document.body.appendChild(l);l.click();l.remove();
+ }catch(e){window.location.href=url}
+}
 let gisPromise=null;
 function loadGIS(){
  if(window.google?.accounts?.oauth2)return Promise.resolve();
@@ -486,7 +496,7 @@ function renderGcalBox(){
  const syncBtn=real&&me.gcalReal?`<button class="btn small" onclick="flushPending(true)">Sinkronkan sekarang</button>`:'';
  $('gcalBox').innerHTML=`<div class="gcal-box"><div><h3>✓ Google Calendar terhubung${real&&me.gcalReal?'':' (simulasi)'}</h3><div class="muted">${esc(me.googleEmail)} • ${status}</div></div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">${syncBtn}<label class="switch"><input type="checkbox" ${me.gcalSync?'checked':''} onchange="toggleAutoSync(this.checked)"> Sinkron otomatis</label><button class="btn secondary small" onclick="openGoogleHome()">Buka Google Calendar</button><button class="btn danger small" onclick="disconnectGoogle()">Putuskan</button></div>${real&&me.gcalReal?'':modeNote}</div>`;
 }
-function openGoogleHome(){const q=isGmail(me.googleEmail||'')?'?authuser='+encodeURIComponent(me.googleEmail):'';window.open('https://calendar.google.com/calendar/r'+q,'_blank','noopener')}
+function openGoogleHome(){const q=isGmail(me.googleEmail||'')?'?authuser='+encodeURIComponent(me.googleEmail):'';openExternal('https://calendar.google.com/calendar/r'+q)}
 function gDates(a){
  /* Waktu lokal (floating) + parameter ctz → Google menampilkan jam yang sama persis */
  const s=apptStart(a),e=new Date(s.getTime()+PRAKTIK.step*60000);
@@ -503,7 +513,7 @@ function openGoogleCalendar(id){
  const a=appointments.find(x=>x.id===id);if(!a)return;
  if(a.status!=='Dikonfirmasi'){toast('Hanya jadwal aktif yang dapat ditambahkan');return}
  const key=isDoctor()?'gcalDoc':'gcal';
- if(a[key]?.link){window.open(a[key].link,'_blank','noopener');return}   /* sudah ada di Google Calendar asli */
+ if(a[key]?.link){openExternal(a[key].link);return}   /* sudah ada di Google Calendar asli */
  const p=userById(a.patientId),guest=p?.googleEmail||p?.email;
  const params=new URLSearchParams({action:'TEMPLATE',text:calendarTitle(a),dates:gDates(a),details:calendarDescription(a),location:a.place||'',ctz:TZ});
  if(isDoctor()&&guest)params.set('add',guest);
@@ -511,6 +521,16 @@ function openGoogleCalendar(id){
  const webUrl='https://calendar.google.com/calendar/render?'+params.toString();
  /* Di Android, link calendar.google.com sering "ditangkap" aplikasi Google Calendar lalu formnya hilang.
     Karena itu di Android dipakai intent INSERT agar aplikasi Kalender langsung membuka form acara yang terisi. */
+ const CAL=window.Capacitor?.Plugins?.CapacitorCalendar;
+ if(isNative()){
+  /* APK: intent:// tidak bisa diproses WebView Capacitor. Pakai plugin kalender -> form acara bawaan HP langsung terisi. */
+  const st=apptStart(a).getTime();
+  if(CAL?.createEventWithPrompt){
+   CAL.createEventWithPrompt({title:calendarTitle(a),location:a.place||'',description:calendarDescription(a),startDate:st,endDate:st+PRAKTIK.step*60000,invitees:(isDoctor()&&guest)?[guest]:[]})
+    .then(()=>toast('Form kalender dibuka. Tekan Simpan.')).catch(()=>{toast('Gagal membuka kalender, membuka versi web');openExternal(webUrl)});
+  }else openExternal(webUrl);
+  return;
+ }
  if(/Android/i.test(navigator.userAgent)){
   const s=apptStart(a).getTime(),enc=encodeURIComponent;
   location.href='intent://#Intent;action=android.intent.action.INSERT;type=vnd.android.cursor.item/event'
@@ -519,7 +539,7 @@ function openGoogleCalendar(id){
    +';S.browser_fallback_url='+enc(webUrl)+';end';
   return;
  }
- window.open(webUrl,'_blank','noopener');
+ openExternal(webUrl);
  toast('Google Calendar dibuka dengan data pasien terisi. Klik Simpan.');
 }
 function icsEscape(v){return String(v||'').replace(/\\/g,'\\\\').replace(/\n/g,'\\n').replace(/,/g,'\\,').replace(/;/g,'\\;')}
